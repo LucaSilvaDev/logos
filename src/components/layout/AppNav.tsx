@@ -93,14 +93,6 @@ export function AppNav({
           Selah
         </Link>
 
-        <div ref={dockRef} className="selah-liquid-wrap">
-          <SelahSableDock
-            moreOpen={moreOpen}
-            onToggleMore={onToggleMore}
-            onCloseMore={onCloseMore}
-          />
-        </div>
-
         <div className="app-nav-end">
           <button
             type="button"
@@ -125,6 +117,14 @@ export function AppNav({
         </div>
         <h1 className="app-ios-large-title">{title}</h1>
       </header>
+
+      <div ref={dockRef} className="selah-liquid-wrap">
+        <SelahSableDock
+          moreOpen={moreOpen}
+          onToggleMore={onToggleMore}
+          onCloseMore={onCloseMore}
+        />
+      </div>
 
       {moreOpen && (
         <div className="app-more-layer" data-dock-frame>

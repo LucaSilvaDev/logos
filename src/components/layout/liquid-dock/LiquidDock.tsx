@@ -8,11 +8,13 @@ import {
   type ReactNode,
 } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import {
   D,
   F0,
   K,
   cxOf,
+  skinFlat,
   skinPath,
   type LiquidGeom,
 } from "./engine"
@@ -35,6 +37,31 @@ type LiquidDockProps = {
   variant?: "primary" | "more"
 }
 
+async function swapText(el: HTMLElement, text: string) {
+  if (el.textContent === text) return
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  if (reduced) {
+    el.textContent = text
+    return
+  }
+  const out = el.animate(
+    [
+      { opacity: 1, filter: "blur(0px)", transform: "translateX(-50%) translateY(0)" },
+      { opacity: 0, filter: "blur(14px)", transform: "translateX(-50%) translateY(-6px) scale(1.02)" },
+    ],
+    { duration: 220, easing: "ease-in", fill: "forwards" },
+  )
+  await out.finished
+  el.textContent = text
+  el.animate(
+    [
+      { opacity: 0, filter: "blur(14px)", transform: "translateX(-50%) translateY(8px) scale(.98)" },
+      { opacity: 1, filter: "blur(0px)", transform: "translateX(-50%) translateY(0) scale(1)" },
+    ],
+    { duration: 380, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" },
+  )
+}
+
 export function LiquidDock({
   tabs,
   activeId,
@@ -43,6 +70,7 @@ export function LiquidDock({
   className = "",
   variant = "primary",
 }: LiquidDockProps) {
+  const router = useRouter()
   const rawId = useId().replace(/:/g, "")
   const rootRef = useRef<HTMLElement>(null)
   const skinRef = useRef<SVGPathElement>(null)
@@ -53,7 +81,8 @@ export function LiquidDock({
   activeRef.current = activeId
 
   const activeIndex = tabs.findIndex((t) => t.id === activeId)
-  const safeIndex = activeIndex < 0 ? 0 : activeIndex
+  const hasActive = activeIndex >= 0
+  const safeIndex = hasActive ? activeIndex : 0
   const active = tabs[safeIndex] ?? tabs[0]
   const half = geom.bead / 2
 
@@ -76,13 +105,24 @@ export function LiquidDock({
     let running = true
 
     const paint = () => {
+      const idle = tabs.findIndex((t) => t.id === activeRef.current) < 0
+      if (idle) {
+        skin.setAttribute("d", skinFlat(geom))
+        bead.style.transform = `translateX(${x}px)`
+        label.style.transform = `translateX(${x}px) translateX(-50%)`
+        if (glow) glow.style.opacity = "0"
+        return
+      }
       const lean = Math.max(-1, Math.min(1, v / 700))
       const fL = Math.max(4, F0 * (1 + 0.8 * lean))
       const fR = Math.max(4, F0 * (1 - 0.5 * lean))
       skin.setAttribute("d", skinPath(geom, x, fL, fR))
       bead.style.transform = `translateX(${x}px)`
       label.style.transform = `translateX(${x}px) translateX(-50%)`
-      if (glow) glow.style.transform = `translateX(${x - geom.W / 2}px)`
+      if (glow) {
+        glow.style.opacity = "1"
+        glow.style.transform = `translateX(${x - geom.W / 2}px)`
+      }
     }
 
     const loop = (now: number) => {
@@ -111,22 +151,34 @@ export function LiquidDock({
       running = false
       cancelAnimationFrame(raf)
     }
-  }, [geom.W, geom.H, geom.C, geom.R, geom.COL, geom.PAD, tabs.length])
+  }, [geom.W, geom.H, geom.C, geom.R, geom.COL, geom.PAD, geom.bead, tabs.length])
+
+  useEffect(() => {
+    const el = labelRef.current
+    if (!el || !hasActive) return
+    void swapText(el, active.label)
+  }, [active.label, hasActive])
+
+  function go(id: string) {
+    const tab = tabs.find((t) => t.id === id)
+    onSelect(id)
+    if (tab?.href) router.push(tab.href)
+  }
 
   function onKey(e: KeyboardEvent<HTMLElement>) {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return
     e.preventDefault()
     const dir = e.key === "ArrowRight" ? 1 : -1
-    const from = safeIndex
-    const next = (from + dir + tabs.length) % tabs.length
-    onSelect(tabs[next].id)
+    const next = (safeIndex + dir + tabs.length) % tabs.length
+    go(tabs[next].id)
   }
 
   return (
     <nav
       ref={rootRef}
-      className={`ldock${variant === "more" ? " is-more" : ""}${className ? ` ${className}` : ""}`}
+      className={`ldock${variant === "more" ? " is-more" : ""}${hasActive ? "" : " is-idle"}${className ? ` ${className}` : ""}`}
       aria-label={variant === "more" ? undefined : "Principal"}
+      tabIndex={0}
       style={{
         width: geom.W,
         height: geom.H,
@@ -163,7 +215,7 @@ export function LiquidDock({
         style={{
           width: geom.bead,
           height: geom.bead,
-          top: -half + 4,
+          top: -half,
           marginLeft: -half,
         }}
       >
@@ -172,13 +224,13 @@ export function LiquidDock({
       <span
         className="ldock__label"
         ref={labelRef}
-        style={{ top: geom.H - 14 }}
+        style={{ top: Math.max(geom.H - 28, 48) }}
       >
-        {active.label}
+        {hasActive ? active.label : ""}
       </span>
 
       {tabs.map((tab, i) => {
-        const isActive = Boolean(activeId) && tab.id === activeId
+        const isActive = hasActive && tab.id === activeId
         const style = {
           left: geom.PAD + geom.COL * i,
           width: geom.COL,

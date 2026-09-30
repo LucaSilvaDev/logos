@@ -169,7 +169,7 @@ a, button, [role="button"], label, select, input, textarea {
 }
 .app-ios-large-title { display: none; }
 .app-main {
-  padding-top: calc(6.1rem + env(safe-area-inset-top));
+  padding-top: calc(11.5rem + env(safe-area-inset-top));
   padding-bottom: 2rem;
 }
 .app-wordmark {
@@ -212,16 +212,31 @@ a, button, [role="button"], label, select, input, textarea {
 }
 @media (min-width: 768px) {
   .app-float-nav {
-    height: 72px;
+    height: 56px;
     overflow: visible;
     padding: 0 18px;
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .app-float-nav::before { opacity: 0; }
+  html[data-theme="light"] .app-float-nav,
+  [data-theme="light"] .app-float-nav {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
   }
   .selah-liquid-wrap {
-    position: absolute;
+    position: fixed;
+    top: calc(48px + env(safe-area-inset-top));
     left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 6;
+    transform: translateX(-50%);
+    z-index: 60;
+    overflow: visible;
+    pointer-events: none;
+    padding-top: 38px;
+  }
+  .selah-liquid-wrap .ldock {
     pointer-events: auto;
   }
   .selah-sable-dock.animated-top-dock__nav { display: none; }
@@ -323,7 +338,7 @@ a, button, [role="button"], label, select, input, textarea {
 }
 .app-more-panel {
   position: fixed;
-  top: calc(92px + env(safe-area-inset-top));
+  top: calc(168px + env(safe-area-inset-top));
   right: 16px;
   left: auto;
   z-index: 49;
@@ -333,8 +348,8 @@ a, button, [role="button"], label, select, input, textarea {
   max-height: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 16px 14px 18px;
+  gap: 4px;
+  padding: 8px 14px 22px;
   border-radius: 22px;
   background: rgba(11, 9, 19, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -368,8 +383,8 @@ a, button, [role="button"], label, select, input, textarea {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
-  padding: 10px 4px 6px;
+  gap: 6px;
+  padding: 36px 4px 8px;
   overflow: visible;
 }
 .app-more-label {
@@ -459,12 +474,14 @@ a, button, [role="button"], label, select, input, textarea {
 }
 
 body.nav-hidden .app-float-nav,
-body.nav-hidden .app-more-panel {
+body.nav-hidden .app-more-panel,
+body.nav-hidden .selah-liquid-wrap {
   opacity: 0;
   pointer-events: none;
 }
 body.nav-hidden .app-float-nav { transform: translateY(-120%); }
 body.nav-hidden .app-more-panel { transform: translateY(-120%); }
+body.nav-hidden .selah-liquid-wrap { transform: translate(-50%, -120%); }
 
 /* ─── SUPERFÍCIES / CARDS ────────────────────────────────────────────────── */
 .surface {

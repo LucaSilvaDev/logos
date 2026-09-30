@@ -97,10 +97,10 @@ export const DockIcons = {
 } as const
 
 export const PRIMARY_ACCENT = {
-  inicio: "#E8E8E3",
-  ler: "#E4531F",
-  estudar: "#B9B6EC",
-  escrever: "#F2B632",
+  inicio: "#E4531F",
+  ler: "#B9B6EC",
+  estudar: "#F2B632",
+  escrever: "#3ED598",
   mais: "#EE4D9B",
 } as const
 

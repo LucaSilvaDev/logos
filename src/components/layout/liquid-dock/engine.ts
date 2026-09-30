@@ -13,23 +13,23 @@ export type LiquidGeom = {
 }
 
 export const PRIMARY_GEOM: LiquidGeom = {
-  W: 460,
-  H: 58,
-  C: 16,
-  R: 34,
-  COL: 80,
+  W: 520,
+  H: 94,
+  C: 22,
+  R: 50,
+  COL: 92,
   PAD: 30,
-  bead: 52,
+  bead: 76,
 }
 
 export const MORE_GEOM: LiquidGeom = {
   W: 0,
-  H: 50,
-  C: 14,
-  R: 28,
-  COL: 78,
-  PAD: 22,
-  bead: 42,
+  H: 72,
+  C: 18,
+  R: 38,
+  COL: 88,
+  PAD: 24,
+  bead: 56,
 }
 
 export function geomForCount(base: LiquidGeom, n: number): LiquidGeom {
@@ -43,6 +43,17 @@ export function cxOf(geom: LiquidGeom, i: number) {
 export function reach(r: number, f: number) {
   const inner = (r + f) ** 2 - f ** 2
   return Math.sqrt(Math.max(inner, 1))
+}
+
+export function skinFlat(geom: LiquidGeom) {
+  const { W, H, C } = geom
+  return [
+    `M${C},0 H${W - C}`,
+    `A${C},${C} 0 0 1 ${W},${C}`,
+    `V${H - C} A${C},${C} 0 0 1 ${W - C},${H}`,
+    `H${C} A${C},${C} 0 0 1 0,${H - C}`,
+    `V${C} A${C},${C} 0 0 1 ${C},0 Z`,
+  ].join(" ")
 }
 
 export function skinPath(geom: LiquidGeom, cx: number, fL: number, fR: number) {

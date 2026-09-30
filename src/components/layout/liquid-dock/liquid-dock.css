@@ -10,7 +10,9 @@
   position: relative;
   z-index: 6;
   flex: none;
+  overflow: visible;
   color: #b9b5cf;
+  outline: none;
   transition: --acc 0.6s var(--ldock-ease);
 }
 
@@ -19,14 +21,14 @@
   left: 0;
   top: 8px;
   width: 100%;
-  height: 140%;
+  height: 180%;
   pointer-events: none;
   background: radial-gradient(
     closest-side,
     color-mix(in srgb, var(--acc) 42%, transparent),
     transparent
   );
-  filter: blur(22px);
+  filter: blur(26px);
   will-change: transform;
   opacity: 0.9;
 }
@@ -35,7 +37,7 @@
   position: absolute;
   inset: 0;
   overflow: visible;
-  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.45));
 }
 
 .ldock__hit {
@@ -54,8 +56,8 @@
 
 .ldock__hit svg,
 .ldock__hit .ldock__ico {
-  width: 22px;
-  height: 22px;
+  width: 27px;
+  height: 27px;
   display: grid;
   place-items: center;
 }
@@ -70,8 +72,8 @@
 }
 
 .ldock__hit .ldock__ico svg {
-  width: 22px;
-  height: 22px;
+  width: 27px;
+  height: 27px;
 }
 
 .ldock__hit:hover svg,
@@ -110,14 +112,14 @@
 .ldock__bead::after {
   content: "";
   position: absolute;
-  inset: -6px;
+  inset: -7px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .ldock__bead svg {
-  width: 22px;
-  height: 22px;
+  width: 27px;
+  height: 27px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -129,16 +131,35 @@
   position: absolute;
   left: 0;
   transform: translateX(-50%);
-  will-change: transform;
-  font: 500 11px/1 Inter, system-ui, sans-serif;
-  letter-spacing: 0.02em;
+  will-change: transform, filter, opacity;
+  font: 500 17px/1 Inter, system-ui, sans-serif;
+  letter-spacing: 0.01em;
   color: var(--acc);
   white-space: nowrap;
   pointer-events: none;
 }
 
+.ldock.is-more .ldock__hit svg,
+.ldock.is-more .ldock__hit .ldock__ico,
+.ldock.is-more .ldock__hit .ldock__ico svg,
+.ldock.is-more .ldock__bead svg {
+  width: 22px;
+  height: 22px;
+}
+
 .ldock.is-more .ldock__label {
-  font-size: 10px;
+  font-size: 13px;
+}
+
+.ldock.is-idle .ldock__bead,
+.ldock.is-idle .ldock__label,
+.ldock.is-idle .ldock__glow {
+  opacity: 0;
+}
+
+.ldock.is-idle .ldock__hit .ldock__ico,
+.ldock.is-idle .ldock__hit svg {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
