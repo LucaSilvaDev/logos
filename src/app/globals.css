@@ -1,10 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400;1,8..60,500&family=Inter:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Kameron:wght@400;500;700&family=Lexend:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400;1,8..60,500&family=Inter:wght@400;500&display=swap');
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans:  'Helvetica Neue ME', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --font-serif: 'Source Serif 4', 'Source Serif Pro', Georgia, ui-serif, serif;
-  --font-display: 'Helvetica Neue ME', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-sans:  Lexend, 'Helvetica Neue ME', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-serif: Kameron, 'Source Serif 4', Georgia, ui-serif, serif;
+  --font-display: Lexend, 'Helvetica Neue ME', Helvetica, Arial, sans-serif;
 }
 
 /* ─── BASE ───────────────────────────────────────────────────────────────── */
@@ -23,16 +23,26 @@ html {
 }
 
 :root {
-  --color-ink-black: #1D3045;
-  --color-paper-white: #ffffff;
-  --color-mist-gray: #f2f2f3;
-  --color-fog-white: #fafafb;
-  --color-slate-gray: #777b86;
-  --color-ash-gray: #979799;
-  --color-smoke-gray: #a3a6af;
-  --color-blush-peach: #fbe1d1;
-  --color-sienna-brown: #5d2a1a;
-  --color-hairline: #ececec;
+  /* Slate Linen remix — 21st.dev / sarahagbayani (dark surface + linen type) */
+  --background: #10100E;
+  --foreground: #FFFFE3;
+  --card: #161614;
+  --primary: #f1f5f9;
+  --primary-foreground: #10100E;
+  --secondary: #606055;
+  --muted-foreground: #8C8C7D;
+  --border: #606055;
+  --accent-warm: #d2691e;
+  --color-ink-black: #1a1a1a;
+  --color-paper-white: #FFFFE3;
+  --color-mist-gray: #606055;
+  --color-fog-white: #f5f5f5;
+  --color-slate-gray: #8C8C7D;
+  --color-ash-gray: #8C8C7D;
+  --color-smoke-gray: #8C8C7D;
+  --color-blush-peach: #d2691e;
+  --color-sienna-brown: #a0522d;
+  --color-hairline: #606055;
   --shadow-artifact: 0 0 0 1px rgba(4, 23, 43, 0.05), 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
   --shadow-artifact-hover: 0 0 0 1px rgba(4, 23, 43, 0.06), 0 28px 36px -8px rgba(0, 0, 0, 0.14), 0 12px 16px -8px rgba(0, 0, 0, 0.1);
   --shadow-popover: oklab(0 0 0 / 0.05) 0px 0px 0px 1px, rgba(0, 0, 0, 0.08) 0px 4px 24px 0px;
@@ -44,22 +54,33 @@ html {
 }
 
 body {
-  font-family: 'Helvetica Neue ME', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-family: Lexend, 'Helvetica Neue ME', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
-  background: #1D3045;
-  color: #e2d9c5;
-  caret-color: #1D3045;
+  background: #10100E;
+  color: #FFFFE3;
+  caret-color: #10100E;
   overscroll-behavior: none;
   -webkit-user-select: none;
   user-select: none;
 }
+body::before {
+  content: "";
+  position: fixed;
+  inset: -24px;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(16, 16, 14, 0.55), rgba(16, 16, 14, 0.72)),
+    url("/images/landing/jerusalem.jpg") center / cover no-repeat;
+  filter: blur(14px) saturate(0.88);
+  pointer-events: none;
+}
 ::selection {
-  background: #1D3045;
-  color: #ffffff;
+  background: #10100E;
+  color: #FFFFE3;
 }
 [data-theme="light"] ::selection {
-  background: #1D3045;
+  background: #10100E;
   color: #ffffff;
 }
 
@@ -85,7 +106,7 @@ a, button, [role="button"], label, select, input, textarea {
 /* ─── PALETA — STEEP (Refero 75fdb89f) ────────────────────────────────────── */
 /*
   Primary: Steep — serif analytics on warm paper.
-  Preserve: paper #fff, ink CTA #1D3045, peach #fbe1d1 once/page, 24px cards, 9999px pills.
+  Preserve: paper #fff, ink CTA #10100E, peach #fbe1d1 once/page, 24px cards, 9999px pills.
   Borrow: verse, plan and devotionals as floating product artifacts.
   Reject: gold fills, beige CRM, Cinzel kickers, sidebar chrome, extra chroma.
 */
@@ -98,28 +119,69 @@ a, button, [role="button"], label, select, input, textarea {
 /* ─── FLOATING TOP NAV — Cap structure, Steep tokens ─────────────────────── */
 .app-float-nav {
   position: fixed;
-  top: calc(0.75rem + env(safe-area-inset-top));
-  left: 0.75rem;
-  right: 0.75rem;
+  top: calc(22px + env(safe-area-inset-top));
+  left: 16px;
+  right: 16px;
   z-index: 50;
-  height: 52px;
+  isolation: isolate;
+  overflow: hidden;
+  height: 56px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 8px 0 16px;
+  gap: 16px;
+  padding: 0 18px;
   border-radius: 9999px;
-  background: #1D3045;
-  box-shadow: var(--shadow-artifact), inset 0 1.5px 0 rgba(255,255,255,0.12);
-  transition: opacity 0.22s var(--ease-out), transform 0.22s var(--ease-out);
+  background: rgba(32, 28, 24, 0.42);
+  border: 1px solid rgba(247, 246, 243, 0.16);
+  color: #FFFFE3;
+  box-shadow:
+    0 16px 36px -22px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.app-float-nav::before {
+  content: "";
+  position: absolute;
+  inset: -48px;
+  z-index: 0;
+  background: url("/images/landing/jerusalem.jpg") center / cover no-repeat;
+  filter: blur(48px) saturate(0.82) brightness(0.38);
+  pointer-events: none;
+}
+.app-float-nav > * { position: relative; z-index: 1; }
+.app-ios-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.app-nav-end {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  margin-left: auto;
+  flex: none;
+  height: 38px;
+}
+.app-ios-large-title { display: none; }
+.app-main {
+  padding-top: calc(6.1rem + env(safe-area-inset-top));
+  padding-bottom: 2rem;
 }
 .app-wordmark {
   display: flex;
   align-items: center;
-  padding: 0 6px;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+  height: 38px;
+  padding: 0 2px;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-transform: none;
   color: inherit;
   transform-origin: center;
   transition: transform 200ms var(--ease-out);
@@ -132,54 +194,85 @@ a, button, [role="button"], label, select, input, textarea {
   position: relative;
   display: none;
   align-items: center;
-  gap: 0;
-  flex: 1;
+  gap: 2px;
+  flex: 0 1 auto;
   min-width: 0;
-  margin-left: 4px;
+  background: none;
+  border: none;
+  box-shadow: none;
 }
 @media (min-width: 768px) {
-  .app-nav-cluster { display: flex; }
+  .app-nav-cluster {
+    display: flex;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
 }
-.app-nav-pill {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  height: 32px;
-  width: 48px;
-  margin-top: -16px;
-  border-radius: 9999px;
-  background: rgba(255,255,255,0.08);
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0;
-  transform: translateX(0);
+@media (min-width: 768px) {
+  .app-float-nav {
+    height: 72px;
+    overflow: visible;
+    padding: 0 18px;
+  }
+  .selah-liquid-wrap {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 6;
+    pointer-events: auto;
+  }
+  .selah-sable-dock.animated-top-dock__nav { display: none; }
 }
+@media (max-width: 767px) {
+  .selah-sable-dock,
+  .selah-liquid-wrap { display: none; }
+}
+.app-nav-pill { display: none; }
 .app-nav-link {
   position: relative;
   z-index: 1;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: #a3a6af;
-  padding: 6px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 13px;
   border-radius: 9999px;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: rgba(247, 246, 243, 0.72);
   white-space: nowrap;
-  transform: scale(1);
-  transform-origin: center;
-  transition:
-    color 140ms var(--ease-out),
-    transform 200ms var(--ease-out),
-    opacity 200ms var(--ease-out);
+  background: transparent;
+  transition: color 180ms var(--ease-out), background 180ms var(--ease-out);
 }
-.app-nav-link:active { transform: scale(0.97); }
-.app-nav-link-active { color: #ffffff; }
+.app-nav-link:hover { color: #FFFFE3; }
+.app-nav-link-active {
+  color: #FFFFE3;
+  background: rgba(247, 246, 243, 0.16);
+}
 .app-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
   color: #a3a6af;
-  padding: 8px;
   border-radius: 9999px;
+  line-height: 1;
   transform-origin: center;
   transition: color 140ms var(--ease-out), background 140ms var(--ease-out), transform 200ms var(--ease-out);
+}
+.app-nav-end a.app-nav-icon {
+  min-width: 0;
+  padding: 0 10px 0 4px;
 }
 .app-nav-icon:hover { color: #ffffff; background: rgba(255,255,255,0.06); }
 @media (hover: hover) and (pointer: fine) {
@@ -194,15 +287,7 @@ a, button, [role="button"], label, select, input, textarea {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .app-nav-cluster:hover .app-nav-link {
-    opacity: 0.38;
-    transform: scale(0.92);
-  }
-  .app-nav-cluster:hover .app-nav-link:hover {
-    opacity: 1;
-    transform: scale(1.1);
-    color: #ffffff;
-  }
+  .app-nav-cluster:hover .app-nav-link { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .app-wordmark,
@@ -226,60 +311,160 @@ a, button, [role="button"], label, select, input, textarea {
   }
 }
 
+.app-more-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  pointer-events: none;
+}
+.app-more-layer .app-more-panel,
+.app-more-layer .app-more-scrim {
+  pointer-events: auto;
+}
 .app-more-panel {
   position: fixed;
-  top: calc(0.75rem + env(safe-area-inset-top) + 64px);
-  right: 0.75rem;
-  left: 0.75rem;
+  top: calc(92px + env(safe-area-inset-top));
+  right: 16px;
+  left: auto;
   z-index: 49;
-  max-width: 420px;
-  margin-left: auto;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-  padding: 12px;
-  border-radius: 24px;
-  background: #1D3045;
-  box-shadow: var(--shadow-popover);
-  animation: moreIn 0.18s var(--ease-out);
+  isolation: isolate;
+  overflow: visible;
+  width: min(520px, calc(100vw - 32px));
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 14px 18px;
+  border-radius: 22px;
+  background: rgba(11, 9, 19, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.5),
+    inset 0 1px rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(18px) saturate(75%);
+  backdrop-filter: blur(18px) saturate(75%);
+  transform-origin: top right;
+  animation: moreIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+.app-more-panel::before { display: none; }
+.app-more-panel > * { position: relative; z-index: 1; }
 @keyframes moreIn {
-  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes moreScrimIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.app-more-scrim {
+  display: none;
+}
+.app-more-head,
+.app-more-kicker,
+.app-more-title,
+.app-more-hint,
+.app-more-copy { display: none; }
+.app-more-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 4px 6px;
+  overflow: visible;
+}
+.app-more-label {
+  margin: 4px 8px 2px;
+  font: 400 9px/1 ui-monospace, "Fragment Mono", monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #858580;
+}
+.app-more-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 3px;
+  overflow: visible;
 }
 .app-more-item {
-  display: flex;
+  position: relative;
+  z-index: 6;
+  display: inline-flex;
+  flex: none;
   align-items: center;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 16px;
-  font-size: 15px;
-  font-weight: 400;
-  color: #a3a6af;
-  transform-origin: center;
-  transition: color 160ms var(--ease-out), background 160ms var(--ease-out), transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  min-width: 0;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  outline: none;
+  color: #858580;
+  background: rgba(21, 21, 20, 0.9);
+  font: 400 10px/1 ui-monospace, "Fragment Mono", monospace;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  backdrop-filter: blur(14px) saturate(70%);
+  transform-origin: 50% 0;
+  transition: color 0.15s, border-color 0.18s, background 0.18s, box-shadow 0.18s;
+  will-change: width, height, transform;
+  cursor: pointer;
 }
-.app-more-item:active { transform: scale(0.97); }
-.app-more-item-active { color: #ffffff; background: rgba(255,255,255,0.08); }
-@media (hover: hover) and (pointer: fine) {
-  .app-more-panel:hover .app-more-item {
-    opacity: 0.42;
-    transform: scale(0.96);
-  }
-  .app-more-panel:hover .app-more-item:hover {
-    opacity: 1;
-    transform: scale(1.04);
-    color: #ffffff;
-    background: rgba(255,255,255,0.08);
-  }
+.app-more-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  opacity: 0.62;
+}
+.app-more-ico svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.app-more-name { font: inherit; letter-spacing: inherit; }
+.app-more-item[data-dock-near="true"],
+.app-more-item:hover,
+.app-more-item:focus-visible {
+  z-index: 7;
+  color: #ecece8;
+  border-color: #41413e;
+  background: rgba(27, 27, 26, 0.94);
+  box-shadow: 0 7px 16px rgba(0, 0, 0, 0.26);
+}
+.app-more-item-active,
+.app-more-item[aria-pressed="true"] {
+  color: #111;
+  border-color: #e8e8e3;
+  background: #e8e8e3;
+  box-shadow: 0 7px 18px rgba(0, 0, 0, 0.28);
+}
+.app-more-item-active .app-more-ico,
+.app-more-item[aria-pressed="true"] .app-more-ico,
+.app-more-item[data-dock-near="true"] .app-more-ico,
+.app-more-item:hover .app-more-ico,
+.app-more-item:focus-visible .app-more-ico {
+  opacity: 1;
 }
 
 body.nav-hidden .app-float-nav,
 body.nav-hidden .app-more-panel {
   opacity: 0;
   pointer-events: none;
-  transform: translateY(-120%);
 }
+body.nav-hidden .app-float-nav { transform: translateY(-120%); }
+body.nav-hidden .app-more-panel { transform: translateY(-120%); }
 
 /* ─── SUPERFÍCIES / CARDS ────────────────────────────────────────────────── */
 .surface {
@@ -311,7 +496,7 @@ body.nav-hidden .app-more-panel {
 /* ─── BOTÕES ─────────────────────────────────────────────────────────────── */
 /* Motion from eco-sim-agendamento: lift 1px, press scale 0.98 */
 .btn-gold {
-  background: #1D3045;
+  background: #10100E;
   color: #ffffff;
   font-weight: 400;
   border: none;
@@ -326,16 +511,28 @@ body.nav-hidden .app-more-panel {
   border-radius: 6px;
   transition: color 0.2s ease-out, background 0.2s ease-out, transform 0.2s ease-out;
 }
-.btn-ghost:hover { color: #e2d9c5; background: #1c1c1f; transform: translateY(-1px); }
+.btn-ghost:hover { color: #FFFFE3; background: #1c1c1f; transform: translateY(-1px); }
 .btn-ghost:active { transform: translateY(0) scale(0.98); }
 
-/* ─── STEEP — auth / landing ─────────────────────────────────────────────── */
+/* ─── AUTH — Israel + campo que expande no hover ─────────────────────────── */
 .auth-page {
   position: relative;
   min-height: 100vh;
-  overflow: hidden;
-  background: #ffffff;
-  color: #1D3045;
+  overflow: clip;
+  background: #373737;
+  color: #FFFFE3;
+}
+.auth-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.auth-photo img { filter: saturate(0.86) brightness(0.72); }
+.auth-photo-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(55, 55, 55, 0.28) 0%, rgba(55, 55, 55, 0.62) 100%);
 }
 .auth-orb { display: none; }
 .auth-inner {
@@ -353,6 +550,7 @@ body.nav-hidden .app-more-panel {
   align-items: center;
   justify-content: space-between;
   height: 48px;
+  color: #FFFFE3;
   max-width: 1200px;
   margin: 0 auto;
   width: 100%;
@@ -373,7 +571,7 @@ body.nav-hidden .app-more-panel {
   line-height: 1.2;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #1D3045;
+  color: #FFFFE3;
   text-wrap: balance;
 }
 .auth-lede {
@@ -381,62 +579,95 @@ body.nav-hidden .app-more-panel {
   max-width: 26rem;
   font-size: 17px;
   line-height: 1.35;
-  color: #777b86;
+  color: rgba(247, 246, 243, 0.72);
 }
 .auth-card {
+  position: relative;
   width: 100%;
   max-width: 28rem;
   margin: 0 auto;
-  padding: 24px 20px;
-  background: #f2f2f3;
-  border-radius: 24px;
-  box-shadow: none;
+  overflow: hidden;
+  color: #FFFFE3;
+  border-radius: 28px;
+  background: transparent;
+  border: 1px solid rgba(247, 246, 243, 0.2);
+  box-shadow:
+    0 24px 48px -20px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.auth-card-frost {
+  position: absolute;
+  inset: -64px;
+  z-index: 0;
+  background: url("/images/landing/jerusalem.jpg") center / cover no-repeat;
+  filter: blur(64px) saturate(0.85) brightness(0.42);
+  transform: scale(1.25);
+  pointer-events: none;
+}
+.auth-card-frost::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(32, 28, 24, 0.38);
+}
+.auth-card-body {
+  position: relative;
+  z-index: 1;
+  padding: 28px 22px;
 }
 .auth-label {
   display: block;
   margin-bottom: 6px;
   font-size: 14px;
   font-weight: 400;
-  color: #979799;
-  transition: color 320ms var(--ease-out), transform 320ms var(--ease-out);
+  color: rgba(247, 246, 243, 0.62);
+  transition: color 380ms var(--ease-out), transform 380ms var(--ease-out);
 }
 .auth-field {
   width: 100%;
-  padding: 16px;
+  padding: 14px 16px;
   font-size: 16px;
-  color: #1D3045;
-  background: #ffffff;
-  border: 1px solid #ececec;
+  color: #FFFFE3;
+  background: rgba(247, 246, 243, 0.08);
+  border: 1px solid rgba(247, 246, 243, 0.18);
   border-radius: 16px;
   outline: none;
-  transition: border-color 320ms var(--ease-out), box-shadow 320ms var(--ease-out),
-              padding 320ms var(--ease-out), background 320ms var(--ease-out);
+  transform: scale(1);
+  transform-origin: center;
+  transition: border-color 380ms var(--ease-out), box-shadow 380ms var(--ease-out),
+              padding 380ms var(--ease-out), background 380ms var(--ease-out),
+              transform 380ms var(--ease-out);
 }
-.auth-field::placeholder { color: #a3a6af; transition: color 320ms var(--ease-out); }
+.auth-field::placeholder { color: rgba(247, 246, 243, 0.38); transition: color 380ms var(--ease-out); }
 
-/* Campo "respira" ao passar o mouse ou focar — expande o padding e ganha
-   elevação, encolhe de volta quando o cursor sai (ver skiper53 ExpandOnHover). */
+.auth-field-group {
+  transition: transform 380ms var(--ease-out);
+}
+.auth-field-group:hover,
+.auth-field-group:focus-within {
+  transform: scale(1.035);
+}
 .auth-field-group:hover .auth-field,
 .auth-field-group:focus-within .auth-field {
-  padding: 20px 18px;
-  border-color: #1D3045;
-  background: #fdfdfd;
-  box-shadow: 0 10px 24px -12px rgba(29, 48, 69, 0.28);
+  padding: 22px 20px;
+  border-color: rgba(224, 122, 95, 0.7);
+  background: rgba(247, 246, 243, 0.12);
+  box-shadow: 0 16px 32px -16px rgba(0, 0, 0, 0.35);
 }
 .auth-field-group:hover .auth-field::placeholder,
 .auth-field-group:focus-within .auth-field::placeholder {
-  color: #c7c5c1;
+  color: rgba(247, 246, 243, 0.28);
 }
 .auth-field-group:hover .auth-label,
 .auth-field-group:focus-within .auth-label {
-  color: #1D3045;
-  transform: translateX(3px);
+  color: #d2691e;
+  transform: translateX(4px);
 }
 @media (prefers-reduced-motion: reduce) {
   .auth-field, .auth-label, .auth-field::placeholder { transition: none; }
 }
 .auth-field:focus {
-  border-color: #1D3045;
+  border-color: rgba(224, 122, 95, 0.8);
   box-shadow: none;
 }
 .auth-divider {
@@ -449,17 +680,18 @@ body.nav-hidden .app-more-panel {
   font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #a8a7a1;
+  color: rgba(247, 246, 243, 0.5);
   white-space: nowrap;
 }
 .auth-divider::before,
 .auth-divider::after {
   content: "";
   flex: 1;
-  border-top: 1px dashed rgba(26, 22, 20, 0.14);
+  border-top: 1px dashed rgba(247, 246, 243, 0.2);
 }
 a.btn-ink,
 a.btn-pill-ghost { text-decoration: none; }
+.auth-card .btn-ink,
 .btn-ink {
   display: inline-flex;
   align-items: center;
@@ -469,12 +701,12 @@ a.btn-pill-ghost { text-decoration: none; }
   padding: 10px 20px;
   font-size: 16px;
   font-weight: 400;
-  color: #ffffff;
-  background: #1D3045;
-  border: 1px solid #ffffff;
+  color: #373737;
+  background: rgba(247, 246, 243, 0.88);
+  border: 1px solid rgba(247, 246, 243, 0.4);
   border-radius: 9999px;
   cursor: pointer;
-  transition: transform 0.2s ease-out, filter 0.2s ease-out;
+  transition: transform 0.2s ease-out, filter 0.2s ease-out, background 0.2s ease-out;
 }
 .btn-ink:hover { filter: brightness(1.12); transform: translateY(-1px); }
 .btn-ink:active { transform: translateY(0) scale(0.98); }
@@ -488,14 +720,14 @@ a.btn-pill-ghost { text-decoration: none; }
   padding: 10px 20px;
   font-size: 16px;
   font-weight: 400;
-  color: #1D3045;
-  background: transparent;
-  border: 1px solid #1D3045;
+  color: #FFFFE3;
+  background: rgba(247, 246, 243, 0.1);
+  border: 1px solid rgba(247, 246, 243, 0.22);
   border-radius: 9999px;
   cursor: pointer;
   transition: transform 0.2s ease-out, background 0.2s ease-out;
 }
-.btn-pill-ghost:hover { background: rgba(26, 22, 20, 0.04); transform: translateY(-1px); }
+.btn-pill-ghost:hover { background: rgba(247, 246, 243, 0.16); transform: translateY(-1px); }
 .btn-pill-ghost:active { transform: translateY(0) scale(0.98); }
 .btn-pill-ghost:disabled { opacity: 0.6; pointer-events: none; }
 
@@ -515,6 +747,15 @@ a.btn-pill-ghost { text-decoration: none; }
 .delay-220 { animation-delay: 220ms; }
 
 @media (prefers-reduced-motion: reduce) {
+  .animate-page-in,
+  .app-ios-large-title,
+  .home-title,
+  .page-title,
+  .bible-verse-row,
+  .bottom-nav-item-active .bottom-nav-ico {
+    animation: none !important;
+    filter: none !important;
+  }
   .animate-fade-up,
   .stagger-in > *,
   .auth-orb,
@@ -548,19 +789,19 @@ a.btn-pill-ghost { text-decoration: none; }
 .app-input {
   background: #121214;
   border: 1px solid #2e2e32;
-  color: #e2d9c5;
+  color: #FFFFE3;
   border-radius: 16px;
   outline: none;
   transition: border-color 0.15s;
 }
-.app-input:focus { border-color: #1D3045; }
+.app-input:focus { border-color: #10100E; }
 .app-input::placeholder { color: #7a7368; }
 
 /* ─── BADGES ─────────────────────────────────────────────────────────────── */
 .badge       { background: #f2f2f3; border: none; color: #777b86; border-radius: 9999px; font-size: 0.7rem; padding: 2px 8px; }
-.badge-gold  { background: #1D3045; border: none; color: #ffffff; }
+.badge-gold  { background: #10100E; border: none; color: #ffffff; }
 .badge-blue  { background: #f2f2f3; border: none; color: #777b86; }
-.badge-green { background: #f2f2f3; border: none; color: #1D3045; }
+.badge-green { background: #f2f2f3; border: none; color: #10100E; }
 .badge-red   { background: #fbe1d1; border: none; color: #5d2a1a; }
 
 /* ─── ANIMAÇÕES ──────────────────────────────────────────────────────────── */
@@ -579,13 +820,13 @@ a.btn-pill-ghost { text-decoration: none; }
   top: 0;
   left: 0;
   height: 2px;
-  background: #1D3045;
+  background: #10100E;
   z-index: 999;
   pointer-events: none;
   border-radius: 0 99px 99px 0;
   transition: width 80ms linear, opacity var(--duration-default) var(--ease-out);
 }
-[data-theme="light"] .reading-progress-bar { background: #1D3045; }
+[data-theme="light"] .reading-progress-bar { background: #10100E; }
 :root:not([data-theme="light"]) .reading-progress-bar { background: #ffffff; }
 
 @keyframes fadeIn {
@@ -664,6 +905,89 @@ a.btn-pill-ghost { text-decoration: none; }
 }
 .modal-enter { animation: modalSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
 
+.selah-modal-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(28, 24, 20, 0.38);
+}
+.selah-modal {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border-radius: 28px;
+  background: transparent;
+  border: 1px solid rgba(247, 246, 243, 0.2);
+  box-shadow:
+    0 24px 48px -20px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: #FFFFE3;
+}
+.selah-modal::before {
+  content: "";
+  position: absolute;
+  inset: -64px;
+  z-index: 0;
+  background: url("/images/landing/jerusalem.jpg") center / cover no-repeat;
+  filter: blur(64px) saturate(0.85) brightness(0.42);
+  pointer-events: none;
+}
+.selah-modal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: rgba(32, 28, 24, 0.38);
+  pointer-events: none;
+}
+.selah-modal > * { position: relative; z-index: 1; }
+.selah-search {
+  width: 100%;
+  padding: 10px 16px 10px 40px;
+  font-size: 15px;
+  color: #FFFFE3;
+  background: rgba(247, 246, 243, 0.08);
+  border: 1px solid rgba(247, 246, 243, 0.18);
+  border-radius: 9999px;
+  outline: none;
+}
+.selah-search::placeholder { color: rgba(247, 246, 243, 0.4); }
+.selah-search:focus { border-color: rgba(224, 122, 95, 0.7); }
+.selah-book {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 15px;
+  color: rgba(247, 246, 243, 0.55);
+  border-radius: 14px;
+  transition: color 160ms var(--ease-out), background 160ms var(--ease-out);
+}
+.selah-book:hover {
+  color: #FFFFE3;
+  background: rgba(247, 246, 243, 0.08);
+}
+.selah-book.is-on {
+  color: #FFFFE3;
+  background: rgba(247, 246, 243, 0.14);
+}
+.selah-modal .quote-cite { color: rgba(247, 246, 243, 0.5); }
+.selah-modal .chip { color: rgba(247, 246, 243, 0.55); }
+.selah-modal .chip-on {
+  background: rgba(247, 246, 243, 0.16);
+  color: #FFFFE3;
+}
+.selah-ch {
+  position: relative;
+  padding: 8px 0;
+  font-size: 13px;
+  color: rgba(247, 246, 243, 0.45);
+  border-radius: 12px;
+}
+.selah-ch:hover { color: #FFFFE3; background: rgba(247, 246, 243, 0.08); }
+.selah-ch.is-on { color: #FFFFE3; background: rgba(247, 246, 243, 0.14); }
+.selah-ch.is-read:not(.is-on) { color: rgba(247, 246, 243, 0.62); }
+
 /* Capítulo — o número é o sujeito; o texto chega atrás */
 @keyframes chapterNext {
   from { opacity: 0; transform: translateX(32px); }
@@ -682,22 +1006,54 @@ a.btn-pill-ghost { text-decoration: none; }
   to   { opacity: 1; transform: translateX(0) scale(1); }
 }
 @keyframes verseIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
 }
 @keyframes readPop {
   from { transform: scale(0.92); }
   to   { transform: scale(1); }
 }
-.page-turn-next { animation: chapterNext 340ms var(--ease-out); }
-.page-turn-prev { animation: chapterPrev 340ms var(--ease-out); }
+.page-turn-next { animation: chapterNext 480ms cubic-bezier(0.22, 1, 0.36, 1); }
+.page-turn-prev { animation: chapterPrev 480ms cubic-bezier(0.22, 1, 0.36, 1); }
 .page-turn-next.is-refreshing,
 .page-turn-prev.is-refreshing {
   opacity: 0.4;
   transition: opacity 160ms var(--ease-out);
 }
-.bible-stage { position: relative; }
-.bible-swipe { touch-action: pan-y; }
+.bible-stage { position: relative; z-index: 1; }
+.bible-device {
+  position: relative;
+  overflow: hidden;
+  width: calc(100% - 1.1rem);
+  max-width: 42rem;
+  margin: 0.75rem auto 2.5rem;
+  padding: 1.75rem 1.35rem 2.25rem;
+  border-radius: 28px;
+  background: transparent;
+  border: 1px solid rgba(247, 246, 243, 0.2);
+  box-shadow:
+    0 24px 48px -20px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.bible-device::before {
+  content: "";
+  position: absolute;
+  inset: -64px;
+  z-index: 0;
+  background: url("/images/landing/jerusalem.jpg") center / cover no-repeat;
+  filter: blur(64px) saturate(0.85) brightness(0.42);
+  transform: scale(1.25);
+  pointer-events: none;
+}
+.bible-device::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: rgba(32, 28, 24, 0.38);
+  pointer-events: none;
+}
+.bible-swipe { touch-action: pan-y; background: transparent; min-height: calc(100dvh - 72px); }
 .bible-watermark-layer {
   position: absolute;
   top: 1.5rem;
@@ -732,6 +1088,7 @@ a.btn-pill-ghost { text-decoration: none; }
 /* ─── LEITOR BÍBLICO — Steep instrument, not a document ─────────────────── */
 .bible-float-bar {
   position: sticky;
+  isolation: isolate;
   top: 0.65rem;
   z-index: 20;
   display: flex;
@@ -742,12 +1099,35 @@ a.btn-pill-ghost { text-decoration: none; }
   padding: 8px 12px 8px 16px;
   min-height: 52px;
   border-radius: 20px;
-  background: #1D3045;
-  color: #a3a6af;
-  box-shadow: var(--shadow-artifact);
+  overflow: hidden;
+  background: transparent;
+  color: rgba(247, 246, 243, 0.72);
+  border: 1px solid rgba(247, 246, 243, 0.2);
+  box-shadow:
+    0 24px 48px -20px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
   transition: transform var(--duration-default) var(--ease-out),
               opacity var(--duration-default) var(--ease-out);
 }
+.bible-float-bar::before {
+  content: "";
+  position: absolute;
+  inset: -64px;
+  z-index: 0;
+  background: url("/images/landing/jerusalem.jpg") center / cover no-repeat;
+  filter: blur(64px) saturate(0.85) brightness(0.42);
+  transform: scale(1.25);
+  pointer-events: none;
+}
+.bible-float-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: rgba(32, 28, 24, 0.38);
+  pointer-events: none;
+}
+.bible-float-bar > * { position: relative; z-index: 1; }
 .bible-float-bar-hidden {
   transform: translateY(-130%);
   opacity: 0;
@@ -791,7 +1171,7 @@ a.btn-pill-ghost { text-decoration: none; }
 .bible-version:active { transform: scale(0.98); }
 .bible-version-active {
   background: transparent;
-  color: #1D3045;
+  color: #10100E;
 }
 .bible-ctrl {
   display: flex;
@@ -832,16 +1212,17 @@ a.btn-pill-ghost { text-decoration: none; }
   user-select: none;
 }
 .bible-text {
-  font-family: "Source Serif 4", Georgia, serif;
+  font-family: Kameron, "Source Serif 4", Georgia, serif;
   font-optical-sizing: auto;
   font-size: 1.28rem;
-  line-height: 1.85;
+  line-height: 1.9;
   letter-spacing: -0.011em;
-  color: #e2d9c5;
-  max-width: 38rem;
+  color: #FFFFE3;
+  max-width: 40rem;
+  margin-inline: auto;
 }
-.bible-text-sm { font-size: 1.1rem; line-height: 1.8; }
-.bible-text-lg { font-size: 1.48rem; line-height: 1.9; }
+.bible-text.bible-text-sm { font-size: 1.1rem; line-height: 1.8; }
+.bible-text.bible-text-lg { font-size: 1.48rem; line-height: 1.9; }
 .bible-verse-row {
   display: grid;
   grid-template-columns: 2.2rem minmax(0, 1fr);
@@ -888,19 +1269,17 @@ a.btn-pill-ghost { text-decoration: none; }
 .verse-body {
   grid-column: 2;
   min-width: 0;
-  border-radius: 4px;
   user-select: text;
   -webkit-user-select: text;
-  transition: background-color var(--duration-default) var(--ease-out);
 }
 .bible-book-title {
   position: relative;
-  font-family: "Source Serif 4", Georgia, serif;
+  font-family: Kameron, "Source Serif 4", Georgia, serif;
   font-size: clamp(2rem, 5vw, 2.75rem);
   font-weight: 400;
   line-height: 1.15;
   letter-spacing: -0.02em;
-  color: #e2d9c5;
+  color: #FFFFE3;
   text-wrap: balance;
 }
 .bible-read-hint {
@@ -920,14 +1299,53 @@ a.btn-pill-ghost { text-decoration: none; }
   font-variant-numeric: tabular-nums;
   color: #777b86;
 }
+.bible-book-pick {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: inherit;
+}
+.bible-book-pick:hover { opacity: 0.82; }
 .bible-chapter-now {
   position: relative;
   display: inline-block;
   min-width: 1.4em;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
   font-weight: 600;
-  color: #e2d9c5;
+  color: #FFFFE3;
   overflow: hidden;
 }
+.bible-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 12px;
+  margin-top: 18px;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: rgba(247, 246, 243, 0.5);
+}
+.bible-tools button,
+.bible-tools a {
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: none;
+}
+.bible-tools button:hover,
+.bible-tools a:hover,
+.bible-tools .is-on {
+  color: #FFFFE3;
+}
+.bible-tools-a { line-height: 1; }
 .bible-chapter-now > span {
   display: inline-block;
   animation: chapterNumInNext 320ms var(--ease-out) both;
@@ -988,17 +1406,53 @@ a.btn-pill-ghost { text-decoration: none; }
   position: fixed;
   left: 0.75rem;
   right: 0.75rem;
-  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  bottom: calc(1.75rem + env(safe-area-inset-bottom));
   z-index: 300;
-  max-width: 40rem;
+  isolation: isolate;
+  overflow: hidden;
+  max-width: 56rem;
   margin-inline: auto;
-  padding: 12px 12px 14px;
-  border-radius: 20px;
-  background: #1D3045;
+  padding: 14px 14px 18px;
+  border-radius: 22px;
+  background: #10100E;
   box-shadow: var(--shadow-artifact);
   animation: verseBarIn var(--duration-slow) var(--ease-out);
   transform-origin: bottom center;
 }
+.bible-verse-bar::before {
+  content: "";
+  position: absolute;
+  inset: -48px;
+  z-index: -1;
+  background: url("/images/landing/jerusalem.jpg") center / cover no-repeat;
+  filter: blur(48px) saturate(0.85) brightness(0.4);
+  pointer-events: none;
+}
+.bible-verse-bar-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 2px 10px;
+}
+.bible-verse-bar-inks,
+.bible-verse-bar-actions {
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.bible-verse-bar-inks {
+  flex: 1;
+  gap: 10px;
+  padding: 4px 0 14px;
+}
+.bible-verse-bar-actions {
+  gap: 0;
+}
+.bible-verse-bar-inks::-webkit-scrollbar,
+.bible-verse-bar-actions::-webkit-scrollbar { display: none; }
 .bible-verse-bar-ref {
   font-family: "Source Serif 4", Georgia, serif;
   font-size: 15px;
@@ -1039,6 +1493,18 @@ a.btn-pill-ghost { text-decoration: none; }
   box-shadow: 0 1px 0 rgba(255,255,255,0.35) inset, 0 2px 6px -2px rgba(0,0,0,0.5);
   transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
 }
+.bible-marker-name {
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  transform: translateX(-50%);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8a837c;
+  white-space: nowrap;
+  pointer-events: none;
+}
 .bible-marker:hover { transform: translateY(-3px) scale(1.04); }
 .bible-marker:active { transform: translateY(-1px) scale(0.98); }
 .bible-marker-active {
@@ -1053,20 +1519,20 @@ a.btn-pill-ghost { text-decoration: none; }
   height: 15px;
   padding: 1.5px;
   border-radius: 9999px;
-  background: #1D3045;
+  background: #10100E;
   color: #ffffff;
-  box-shadow: 0 0 0 2px #1D3045;
+  box-shadow: 0 0 0 2px #10100E;
   animation: readPop 200ms var(--ease-out);
 }
-[data-theme="light"] .bible-marker-check { background: #ffffff; color: #1D3045; box-shadow: 0 0 0 2px #ffffff; }
+[data-theme="light"] .bible-marker-check { background: #ffffff; color: #10100E; box-shadow: 0 0 0 2px #ffffff; }
 @media (prefers-reduced-motion: reduce) {
   .bible-marker { transition: none; }
 }
-.bible-focus-overlay { background: #1D3045; }
+.bible-focus-overlay { background: #10100E; }
 .bible-focus-exit {
   width: 36px;
   height: 36px;
-  background: #1D3045;
+  background: #10100E;
   box-shadow: var(--shadow-artifact);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1080,17 +1546,20 @@ a.btn-pill-ghost { text-decoration: none; }
     transform: scale(1);
   }
   [data-theme="light"] .bible-verse-row:hover:not(.is-selected)::before {
-    background: #fafafb;
+    background: rgba(247, 246, 243, 0.08);
   }
 }
 
 /* ─── GRIFOS ─────────────────────────────────────────────────────────────── */
-/* transition: tinta sendo aplicada (300ms ease) */
-.hl-yellow { background: rgba(201, 166, 84, 0.28); border-radius: 2px; padding: 0 2px; transition: background-color 300ms ease, color 300ms ease; }
-.hl-green  { background: rgba(90, 158, 114, 0.25); border-radius: 2px; padding: 0 2px; transition: background-color 300ms ease, color 300ms ease; }
-.hl-blue   { background: rgba(160, 152, 152, 0.22); border-radius: 2px; padding: 0 2px; transition: background-color 300ms ease, color 300ms ease; }
-.hl-red    { background: rgba(201, 107, 90, 0.28); border-radius: 2px; padding: 0 2px; transition: background-color 300ms ease, color 300ms ease; }
-.hl-purple { background: rgba(160, 120, 210, 0.25); border-radius: 2px; padding: 0 2px; transition: background-color 300ms ease, color 300ms ease; }
+.verse-hl {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.hl-yellow { background: rgba(201, 166, 84, 0.28); border-radius: 0.7em; padding: 0.12em 0.48em; transition: background-color 300ms ease, color 300ms ease; }
+.hl-green  { background: rgba(90, 158, 114, 0.25); border-radius: 0.7em; padding: 0.12em 0.48em; transition: background-color 300ms ease, color 300ms ease; }
+.hl-blue   { background: rgba(160, 152, 152, 0.22); border-radius: 0.7em; padding: 0.12em 0.48em; transition: background-color 300ms ease, color 300ms ease; }
+.hl-red    { background: rgba(201, 107, 90, 0.28); border-radius: 0.7em; padding: 0.12em 0.48em; transition: background-color 300ms ease, color 300ms ease; }
+.hl-purple { background: rgba(160, 120, 210, 0.25); border-radius: 0.7em; padding: 0.12em 0.48em; transition: background-color 300ms ease, color 300ms ease; }
 
 /* ─── INÍCIO + PÁGINAS — Steep ───────────────────────────────────────────── */
 .page-title,
@@ -1100,7 +1569,7 @@ a.btn-pill-ghost { text-decoration: none; }
   font-size: clamp(2rem, 5vw, 2.75rem);
   line-height: 1.3;
   letter-spacing: -0.02em;
-  color: #e2d9c5;
+  color: #FFFFE3;
   text-wrap: balance;
 }
 .section-title {
@@ -1109,7 +1578,7 @@ a.btn-pill-ghost { text-decoration: none; }
   font-weight: 400;
   line-height: 1.3;
   letter-spacing: -0.02em;
-  color: #e2d9c5;
+  color: #FFFFE3;
 }
 
 .site-home {
@@ -1121,6 +1590,27 @@ a.btn-pill-ghost { text-decoration: none; }
   gap: 3rem;
 }
 .site-home-intro { max-width: 36rem; }
+.home-koi {
+  width: 100%;
+  margin: 0;
+}
+.home-koi-frame.shader-frame,
+.shader-frame.home-koi-frame {
+  position: relative;
+  width: 100%;
+  height: min(72vh, 760px);
+  min-height: 26rem;
+  overflow: visible;
+  border-radius: 0;
+  background: transparent !important;
+  isolation: auto;
+  box-shadow: none;
+  border: 0;
+}
+.home-koi-frame iframe {
+  background: transparent !important;
+  color-scheme: normal;
+}
 .site-kicker {
   margin: 0 0 0.75rem;
   font-size: 12px;
@@ -1189,11 +1679,11 @@ a.btn-pill-ghost { text-decoration: none; }
   background: transparent;
   transition: background var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
 }
-.chip:hover { color: #e2d9c5; }
+.chip:hover { color: #FFFFE3; }
 .chip:disabled { opacity: 0.3; pointer-events: none; }
 .chip-on {
-  background: #e2d9c5;
-  color: #1D3045;
+  background: #FFFFE3;
+  color: #10100E;
 }
 .track {
   height: 2px;
@@ -1204,7 +1694,7 @@ a.btn-pill-ghost { text-decoration: none; }
 .track > span {
   display: block;
   height: 100%;
-  background: #e2d9c5;
+  background: #FFFFE3;
   transform-origin: left center;
   transition: transform var(--duration-slow) var(--ease-out);
 }
@@ -1231,7 +1721,7 @@ a.btn-pill-ghost { text-decoration: none; }
   padding-bottom: 12px;
   transition: border-color var(--duration-fast) var(--ease-out);
 }
-.title-field:focus { border-color: #e2d9c5; }
+.title-field:focus { border-color: #FFFFE3; }
 .title-field::placeholder { color: #777b86; }
 .chapter-dot {
   width: 10px;
@@ -1241,7 +1731,7 @@ a.btn-pill-ghost { text-decoration: none; }
   transition: background var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
 }
 .chapter-dot:hover { transform: scale(1.2); }
-.chapter-dot.is-read { background: #e2d9c5; }
+.chapter-dot.is-read { background: #FFFFE3; }
 .page-desc {
   margin-top: 8px;
   font-size: 15px;
@@ -1262,8 +1752,8 @@ a.btn-pill-ghost { text-decoration: none; }
   padding: 8px 20px;
   font-size: 15px;
   font-weight: 400;
-  color: #1D3045;
-  border: 1px solid #1D3045;
+  color: #10100E;
+  border: 1px solid #10100E;
   border-radius: 9999px;
   background: transparent;
   transition: transform var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
@@ -1274,9 +1764,9 @@ a.btn-pill-ghost { text-decoration: none; }
 }
 .pill-action:active { transform: translateY(0) scale(0.98); }
 .pill-action-fill {
-  background: #1D3045;
+  background: #10100E;
   color: #ffffff;
-  border-color: #1D3045;
+  border-color: #10100E;
 }
 .quote-card {
   display: block;
@@ -1303,7 +1793,7 @@ html:not([data-theme="light"]) .artifact-card {
   background: #1c1c1f;
 }
 html:not([data-theme="light"]) .pill-action {
-  color: #e2d9c5;
+  color: #FFFFE3;
   border-color: #55585e;
 }
 html:not([data-theme="light"]) .mist-row {
@@ -1354,7 +1844,7 @@ html:not([data-theme="light"]) .mist-row:hover { background: #2a2c32; }
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: -0.01em;
-  color: #e2d9c5;
+  color: #FFFFE3;
 }
 .home-stat-label {
   margin-top: 6px;
@@ -1364,93 +1854,177 @@ html:not([data-theme="light"]) .mist-row:hover { background: #2a2c32; }
 
 /* ─── TEMA CLARO — Steep paper ───────────────────────────────────────────── */
 [data-theme="light"] body {
-  background: #ffffff;
-  color: #1D3045;
+  background: #10100E;
+  color: #FFFFE3;
 }
-[data-theme="light"] .bg-glass-base  { background: #ffffff; }
-[data-theme="light"] .bg-surface     { background: #f2f2f3; }
+[data-theme="light"] body::before {
+  content: "";
+  position: fixed;
+  inset: -24px;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(16, 16, 14, 0.55), rgba(16, 16, 14, 0.72)),
+    url("/images/landing/jerusalem.jpg") center / cover no-repeat;
+  filter: blur(14px) saturate(0.88);
+  pointer-events: none;
+}
+[data-theme="light"] .bg-glass-base  { background: transparent; }
+[data-theme="light"] .bg-surface     { background: rgba(247, 246, 243, 0.86); }
 [data-theme="light"] .bg-raised      { background: #ffffff; }
 
 [data-theme="light"] .app-float-nav {
-  background: #ffffff;
-  color: #1D3045;
-  box-shadow: var(--shadow-artifact), inset 0 1.5px 0 rgba(255,255,255,0.8);
+  background: rgba(32, 28, 24, 0.42);
+  color: #FFFFE3;
 }
-[data-theme="light"] .app-nav-pill { background: #f2f2f3; }
-[data-theme="light"] .app-nav-link { color: #777b86; }
-[data-theme="light"] .app-nav-link-active { color: #1D3045; }
-[data-theme="light"] .app-nav-cluster:hover .app-nav-link:hover { color: #1D3045; }
-[data-theme="light"] .app-nav-icon { color: #777b86; }
-[data-theme="light"] .app-nav-icon:hover { color: #1D3045; background: #f2f2f3; }
+[data-theme="light"] .app-nav-pill { display: none; }
+[data-theme="light"] .app-nav-link { color: rgba(247, 246, 243, 0.72); }
+[data-theme="light"] .app-nav-link-active {
+  color: #FFFFE3;
+  background: rgba(247, 246, 243, 0.16);
+}
+[data-theme="light"] .app-nav-cluster:hover .app-nav-link:hover { color: #FFFFE3; }
+[data-theme="light"] .app-nav-icon { color: rgba(247, 246, 243, 0.78); }
+[data-theme="light"] .app-nav-icon:hover { color: #FFFFE3; background: rgba(247, 246, 243, 0.08); }
 [data-theme="light"] .app-more-panel {
-  background: #ffffff;
-  box-shadow: var(--shadow-popover);
+  background: rgba(14, 14, 14, 0.92);
+  border-color: #292929;
+  color: #ecece8;
 }
-[data-theme="light"] .app-more-item { color: #777b86; }
-[data-theme="light"] .app-more-item-active { color: #1D3045; background: #f2f2f3; }
-[data-theme="light"] .app-more-panel:hover .app-more-item:hover {
-  color: #1D3045;
-  background: #f2f2f3;
+[data-theme="light"] .app-more-item { color: #858580; }
+[data-theme="light"] .app-more-item[data-dock-near="true"],
+[data-theme="light"] .app-more-item:hover {
+  color: #ecece8;
+  border-color: #41413e;
+  background: rgba(27, 27, 26, 0.94);
 }
-[data-theme="light"] .card-soft {
-  background: #f2f2f3;
-  border: none;
-  border-radius: 24px;
-  box-shadow: none;
+[data-theme="light"] .app-more-item-active {
+  color: #111;
+  border-color: #e8e8e3;
+  background: #e8e8e3;
 }
-[data-theme="light"] .card-soft:hover {
-  background: #f2f2f3;
-  border-color: transparent;
-  box-shadow: none;
-}
+[data-theme="light"] .card-soft,
+[data-theme="light"] .quote-card,
+[data-theme="light"] .quote-card-accent,
+[data-theme="light"] .artifact-card,
+[data-theme="light"] .mist-row,
+[data-theme="light"] .app-input,
+[data-theme="light"] .glass-card,
 [data-theme="light"] .surface,
 [data-theme="light"] .surface-raised {
-  background: #f2f2f3;
-  border-color: transparent;
-  box-shadow: none;
-  border-radius: 24px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: transparent !important;
+  color: #FFFFE3;
+  border: 1px solid rgba(247, 246, 243, 0.2) !important;
+  box-shadow:
+    0 24px 48px -20px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
 }
-[data-theme="light"] .glass-card {
-  background: #ffffff;
-  border-color: #ececec;
-  box-shadow: var(--shadow-artifact);
+[data-theme="light"] .card-soft::before,
+[data-theme="light"] .quote-card::before,
+[data-theme="light"] .quote-card-accent::before,
+[data-theme="light"] .artifact-card::before,
+[data-theme="light"] .mist-row::before,
+[data-theme="light"] .app-input::before,
+[data-theme="light"] .glass-card::before,
+[data-theme="light"] .surface::before,
+[data-theme="light"] .surface-raised::before {
+  content: "";
+  position: absolute;
+  inset: -64px;
+  z-index: -1;
+  background: url("/images/landing/jerusalem.jpg") center / cover no-repeat;
+  filter: blur(64px) saturate(0.85) brightness(0.42);
+  transform: scale(1.25);
+  pointer-events: none;
+}
+[data-theme="light"] .card-soft::after,
+[data-theme="light"] .quote-card::after,
+[data-theme="light"] .quote-card-accent::after,
+[data-theme="light"] .artifact-card::after,
+[data-theme="light"] .mist-row::after,
+[data-theme="light"] .app-input::after,
+[data-theme="light"] .glass-card::after,
+[data-theme="light"] .surface::after,
+[data-theme="light"] .surface-raised::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(32, 28, 24, 0.38);
+  pointer-events: none;
+}
+[data-theme="light"] .card-soft:hover,
+[data-theme="light"] .mist-row:hover,
+[data-theme="light"] .quote-card:hover,
+[data-theme="light"] .artifact-card:hover {
+  background: transparent;
 }
 [data-theme="light"] .app-input {
-  background: #ffffff;
-  border-color: #ececec;
-  color: #1D3045;
   border-radius: 16px;
 }
-[data-theme="light"] .app-input:focus  { border-color: #1D3045; }
-[data-theme="light"] .app-input::placeholder { color: #a3a6af; }
+[data-theme="light"] .app-input:focus  { border-color: rgba(224, 122, 95, 0.7) !important; }
+[data-theme="light"] .app-input::placeholder { color: rgba(247, 246, 243, 0.42); }
 
 [data-theme="light"] .home-title,
-[data-theme="light"] .page-title { color: #1D3045; }
-[data-theme="light"] .home-stat { color: #1D3045; }
-[data-theme="light"] .home-stat-label { color: #777b86; }
+[data-theme="light"] .page-title,
+[data-theme="light"] .section-title { color: #FFFFE3; }
+[data-theme="light"] .page-desc,
+[data-theme="light"] .home-stat-label,
+[data-theme="light"] .site-kicker,
+[data-theme="light"] .site-read-lede { color: rgba(247, 246, 243, 0.72); }
+[data-theme="light"] .home-stat { color: #FFFFE3; }
+[data-theme="light"] .site-home,
+[data-theme="light"] .site-home .site-read-block,
+[data-theme="light"] .site-home .site-verse,
+[data-theme="light"] .site-home .mist-row {
+  color: #FFFFE3;
+}
+[data-theme="light"] .site-home .site-read-block,
+[data-theme="light"] .site-home .site-verse,
+[data-theme="light"] .site-home .mist-row {
+  isolation: auto;
+  overflow: visible;
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding-left: 0;
+  padding-right: 0;
+}
+[data-theme="light"] .site-home .site-read-block::before,
+[data-theme="light"] .site-home .site-verse::before,
+[data-theme="light"] .site-home .mist-row::before,
+[data-theme="light"] .site-home .site-read-block::after,
+[data-theme="light"] .site-home .site-verse::after,
+[data-theme="light"] .site-home .mist-row::after {
+  content: none;
+}
+[data-theme="light"] .site-home .home-koi-frame,
+[data-theme="light"] .site-home .koi-studies,
+[data-theme="light"] .site-home .koi-studies iframe {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  color-scheme: light;
+}
+[data-theme="light"] .site-home-links { border-top-color: rgba(247, 246, 243, 0.16); }
+[data-theme="light"] .site-verse p { color: rgba(247, 246, 243, 0.65); }
+[data-theme="light"] .quote-cite,
+[data-theme="light"] .quote-card-accent .quote-cite { color: rgba(247, 246, 243, 0.65); }
 [data-theme="light"] .pill-action {
-  color: #1D3045;
-  border-color: #1D3045;
+  color: #FFFFE3;
+  border-color: rgba(247, 246, 243, 0.35);
 }
 [data-theme="light"] .pill-action:hover {
-  color: #1D3045;
-  border-color: #1D3045;
-  background: rgba(23, 25, 28, 0.04);
+  color: #FFFFE3;
+  border-color: #FFFFE3;
+  background: rgba(247, 246, 243, 0.08);
 }
 [data-theme="light"] .pill-action-fill {
-  background: #1D3045;
-  color: #ffffff;
-}
-[data-theme="light"] .quote-card {
-  background: #f2f2f3;
-  border: none;
-}
-[data-theme="light"] .quote-card-accent {
-  background: #fbe1d1;
-  color: #5d2a1a;
-}
-[data-theme="light"] .artifact-card {
-  background: #ffffff;
+  background: rgba(247, 246, 243, 0.16);
+  color: #FFFFE3;
+  border-color: transparent;
 }
 
 [data-theme="light"] .liquid-orb-1,
@@ -1459,83 +2033,100 @@ html:not([data-theme="light"]) .mist-row:hover { background: #2a2c32; }
 
 
 [data-theme="light"] .bottom-nav {
-  background: #ffffff;
-  border: none;
-  box-shadow: var(--shadow-artifact);
+  background: rgba(32, 28, 24, 0.58);
+  border: 1px solid rgba(247, 246, 243, 0.18);
 }
-[data-theme="light"] .bottom-nav-item { color: #a3a6af; }
+[data-theme="light"] .bottom-nav-item { color: rgba(247, 246, 243, 0.72); }
 [data-theme="light"] .bottom-nav-item-active {
-  color: #1D3045;
-  background: #f2f2f3;
-}
-[data-theme="light"] .bottom-nav:hover .bottom-nav-item:hover {
-  color: #1D3045;
+  color: #373737;
+  background: #FFFFE3;
 }
 
 /* Texto bíblico e prose */
 [data-theme="light"] .bible-float-bar {
-  background: #ffffff;
-  color: #777b86;
+  background: transparent;
+  color: rgba(247, 246, 243, 0.72);
 }
-[data-theme="light"] .bible-version-pill { background: #1D3045; }
-[data-theme="light"] .bible-version:hover { color: #1D3045; background: transparent; }
+[data-theme="light"] .bible-version-pill { background: rgba(247, 246, 243, 0.16); }
+[data-theme="light"] .bible-version:hover { color: #FFFFE3; background: transparent; }
 [data-theme="light"] .bible-version-active {
   background: transparent;
-  color: #ffffff;
+  color: #FFFFE3;
 }
-[data-theme="light"] .bible-ctrl-active { color: #1D3045; }
+[data-theme="light"] .bible-ctrl-active { color: #FFFFE3; }
 [data-theme="light"] .bible-ctrl:hover,
 [data-theme="light"] .bible-ctrl-label:hover {
-  color: #1D3045;
-  background: #f2f2f3;
+  color: #FFFFE3;
+  background: rgba(247, 246, 243, 0.1);
 }
 [data-theme="light"] .bible-stage {
   background: transparent;
 }
-[data-theme="light"] .bible-text { color: #17191c; }
-[data-theme="light"] .verse-number { color: #979799; }
+[data-theme="light"] .bible-swipe { background: transparent; }
+[data-theme="light"] .bible-device { background: transparent; }
+[data-theme="light"] .bible-text { color: #FFFFE3; }
+[data-theme="light"] .verse-number { color: rgba(247, 246, 243, 0.45); }
 [data-theme="light"] .bible-book-title,
-[data-theme="light"] .chapter-heading { color: #1D3045; }
-[data-theme="light"] .bible-section-heading { color: #777b86; }
+[data-theme="light"] .chapter-heading { color: #FFFFE3; }
+[data-theme="light"] .bible-section-heading { color: rgba(247, 246, 243, 0.55); }
 [data-theme="light"] .bible-verse-row.is-selected { background: transparent; }
-[data-theme="light"] .bible-verse-row.is-selected::before { background: #f2f2f3; }
-[data-theme="light"] .bible-verse-row.is-selected .verse-number { color: #1D3045; }
-[data-theme="light"] .bible-chapter-track { background: #ececec; }
-[data-theme="light"] .bible-chapter-track > span { background: #1D3045; }
-[data-theme="light"] .bible-verse-bar { background: #ffffff; }
-[data-theme="light"] .bible-verse-bar-ref { color: #1D3045; }
-[data-theme="light"] .bible-verse-action { color: #777b86; }
-[data-theme="light"] .bible-verse-action:hover {
-  color: #1D3045;
-  background: #f2f2f3;
+[data-theme="light"] .bible-verse-row.is-selected::before { background: rgba(247, 246, 243, 0.1); }
+[data-theme="light"] .bible-verse-row.is-selected .verse-number { color: #FFFFE3; }
+[data-theme="light"] .bible-chapter-track { background: rgba(247, 246, 243, 0.18); }
+[data-theme="light"] .bible-chapter-track > span { background: #d2691e; }
+[data-theme="light"] .bible-verse-bar {
+  background: rgba(32, 28, 24, 0.42);
+  color: #FFFFE3;
 }
-[data-theme="light"] .bible-focus-overlay { background: #ffffff; }
-[data-theme="light"] .bible-focus-exit { background: #ffffff; }
+[data-theme="light"] .bible-verse-bar-ref { color: #FFFFE3; }
+[data-theme="light"] .bible-verse-action { color: rgba(247, 246, 243, 0.65); }
+[data-theme="light"] .bible-verse-action:hover {
+  color: #FFFFE3;
+  background: rgba(247, 246, 243, 0.1);
+}
+[data-theme="light"] .bible-focus-overlay { background: transparent; }
+[data-theme="light"] .bible-focus-exit {
+  background: rgba(32, 28, 24, 0.55);
+  color: #FFFFE3;
+}
+[data-theme="light"] .bible-read-hint,
+[data-theme="light"] .bible-chapter-meta { color: rgba(247, 246, 243, 0.55); }
+[data-theme="light"] .bible-chapter-now { color: #FFFFE3; }
+[data-theme="light"] .bible-device .pill-action {
+  color: #FFFFE3;
+  border-color: rgba(247, 246, 243, 0.35);
+}
+[data-theme="light"] .bible-device .pill-action-fill {
+  background: rgba(247, 246, 243, 0.16);
+  color: #FFFFE3;
+}
+[data-theme="light"] .chapter-watermark { opacity: 0.08; }
 .chapter-watermark { opacity: 0.03; }
 [data-theme="light"] .chapter-watermark { opacity: 0.045; }
-[data-theme="light"] .section-title { color: #1D3045; }
-[data-theme="light"] .chip:hover { color: #1D3045; }
-[data-theme="light"] .chip-on { background: #1D3045; color: #ffffff; }
-[data-theme="light"] .track { background: #ececec; }
-[data-theme="light"] .track > span { background: #1D3045; }
-[data-theme="light"] .hairline { background: #ececec; }
-[data-theme="light"] .title-field { border-bottom-color: #ececec; }
-[data-theme="light"] .title-field:focus { border-color: #1D3045; }
-[data-theme="light"] .chapter-dot { background: #ececec; }
-[data-theme="light"] .chapter-dot.is-read { background: #1D3045; }
-[data-theme="light"] .prose-devotional { color: #1D3045; }
-[data-theme="light"] .tiptap          { color: #1D3045; }
+[data-theme="light"] .chip { color: rgba(247, 246, 243, 0.7); }
+[data-theme="light"] .chip:hover { color: #FFFFE3; }
+[data-theme="light"] .chip-on { background: rgba(247, 246, 243, 0.16); color: #FFFFE3; }
+[data-theme="light"] .track { background: rgba(247, 246, 243, 0.18); }
+[data-theme="light"] .track > span { background: #d2691e; }
+[data-theme="light"] .hairline { background: rgba(247, 246, 243, 0.16); }
+[data-theme="light"] .title-field { color: #FFFFE3; border-bottom-color: rgba(247, 246, 243, 0.22); }
+[data-theme="light"] .title-field:focus { border-color: #d2691e; }
+[data-theme="light"] .title-field::placeholder { color: rgba(247, 246, 243, 0.4); }
+[data-theme="light"] .chapter-dot { background: rgba(247, 246, 243, 0.28); }
+[data-theme="light"] .chapter-dot.is-read { background: #d2691e; }
+[data-theme="light"] .prose-devotional { color: #FFFFE3; }
+[data-theme="light"] .tiptap          { color: #FFFFE3; }
 [data-theme="light"] .prose-devotional blockquote,
-[data-theme="light"] .tiptap blockquote { background: #f2f2f3; color: #1D3045; }
+[data-theme="light"] .tiptap blockquote { background: rgba(247, 246, 243, 0.08); color: #FFFFE3; }
 [data-theme="light"] .tiptap strong,
-[data-theme="light"] .prose-devotional strong { color: #1D3045; }
+[data-theme="light"] .prose-devotional strong { color: #FFFFE3; }
 [data-theme="light"] .tiptap a,
-[data-theme="light"] .prose-devotional a { color: #1D3045; }
+[data-theme="light"] .prose-devotional a { color: #FFFFE3; }
 [data-theme="light"] .tiptap h1,
 [data-theme="light"] .tiptap h2,
 [data-theme="light"] .prose-devotional h1,
 [data-theme="light"] .prose-devotional h2,
-[data-theme="light"] .prose-devotional h3 { color: #1D3045; }
+[data-theme="light"] .prose-devotional h3 { color: #FFFFE3; }
 
 /* Grifos — mantidos no tema claro */
 [data-theme="light"] .hl-yellow { background: rgba(122, 79, 10, 0.2); }
@@ -1544,16 +2135,20 @@ html:not([data-theme="light"]) .mist-row:hover { background: #2a2c32; }
 
 /* Badges */
 [data-theme="light"] .badge      { background: #f2f2f3; border: none; color: #777b86; }
-[data-theme="light"] .badge-gold { background: #1D3045; border: none; color: #ffffff; }
+[data-theme="light"] .badge-gold { background: #10100E; border: none; color: #ffffff; }
 
 /* Overrides Tailwind hardcoded — texto */
-[data-theme="light"] .text-\[\#e2d9c5\] { color: #1a1614; }
-[data-theme="light"] .text-\[\#c9c0a8\] { color: #2a2724; }
-[data-theme="light"] .text-\[\#8a8375\] { color: #53504c; }
-[data-theme="light"] .text-\[\#55524a\] { color: #66635f; }
-[data-theme="light"] .text-\[\#3d3a55\] { color: #a8a7a1; }
-[data-theme="light"] .text-\[\#2e2b42\] { color: #a8a7a1; }
-[data-theme="light"] .text-\[\#c9a654\] { color: #777b86; }
+[data-theme="light"] .text-\[\#FFFFE3\] { color: #FFFFE3; }
+[data-theme="light"] .text-\[\#c9c0a8\] { color: rgba(247, 246, 243, 0.88); }
+[data-theme="light"] .text-\[\#8a8375\] { color: rgba(247, 246, 243, 0.7); }
+[data-theme="light"] .text-\[\#55524a\] { color: rgba(247, 246, 243, 0.65); }
+[data-theme="light"] .text-\[\#3d3a55\] { color: rgba(247, 246, 243, 0.5); }
+[data-theme="light"] .text-\[\#2e2b42\] { color: rgba(247, 246, 243, 0.5); }
+[data-theme="light"] .text-\[\#c9a654\] { color: #d2691e; }
+[data-theme="light"] .text-\[\#777b86\] { color: rgba(247, 246, 243, 0.62); }
+[data-theme="light"] .text-\[\#979799\] { color: rgba(247, 246, 243, 0.55); }
+[data-theme="light"] .text-\[\#10100E\] { color: #FFFFE3; }
+[data-theme="light"] .text-\[\#17191c\] { color: #FFFFE3; }
 [data-theme="light"] .text-\[\#5a9e72\] { color: #1e5c38; }
 [data-theme="light"] .text-\[\#c96b5a\] { color: #8b2a1c; }
 [data-theme="light"] .text-\[\#6b9cca\] { color: #7a4f0a; }
@@ -1561,10 +2156,10 @@ html:not([data-theme="light"]) .mist-row:hover { background: #2a2c32; }
 [data-theme="light"] .text-\[\#d4cbb8\] { color: #2a1810; }
 
 /* Overrides Tailwind hardcoded — fundo */
-[data-theme="light"] .bg-\[\#12111e\]   { background: #ffffff; }
-[data-theme="light"] .bg-\[\#0e0d19\]   { background: #ffffff; }
-[data-theme="light"] .bg-\[\#1a1928\]   { background: #f2f2f3; }
-[data-theme="light"] .bg-\[\#211f31\]   { background: #ffffff; }
+[data-theme="light"] .bg-\[\#12111e\]   { background: rgba(32, 28, 24, 0.45); }
+[data-theme="light"] .bg-\[\#0e0d19\]   { background: rgba(32, 28, 24, 0.45); }
+[data-theme="light"] .bg-\[\#1a1928\]   { background: rgba(32, 28, 24, 0.4); }
+[data-theme="light"] .bg-\[\#211f31\]   { background: rgba(32, 28, 24, 0.45); }
 [data-theme="light"] .bg-\[\#2e2b42\]   { background: rgba(163,128,80,0.15); }
 [data-theme="light"] .bg-\[\#c9a65420\] { background: rgba(122,79,10,0.12); }
 [data-theme="light"] .bg-\[\#c9a65415\] { background: rgba(122,79,10,0.1); }
@@ -1598,9 +2193,9 @@ html:not([data-theme="light"]) .mist-row:hover { background: #2a2c32; }
 [data-theme="light"] .text-\[\#8a7055\] { color: #6b4010; }
 
 /* Hover — texto */
-[data-theme="light"] .hover\:text-\[\#8a8375\]:hover  { color: #5c4530; }
-[data-theme="light"] .hover\:text-\[\#c9c0a8\]:hover  { color: #3d2518; }
-[data-theme="light"] .hover\:text-\[\#e2d9c5\]:hover  { color: #1e140a; }
+[data-theme="light"] .hover\:text-\[\#8a8375\]:hover  { color: rgba(247, 246, 243, 0.85); }
+[data-theme="light"] .hover\:text-\[\#c9c0a8\]:hover  { color: #FFFFE3; }
+[data-theme="light"] .hover\:text-\[\#FFFFE3\]:hover  { color: #FFFFE3; }
 [data-theme="light"] .hover\:text-\[\#8a3030\]:hover  { color: #8b2a1c; }
 
 /* Hover — background de módulos e links */
@@ -1623,27 +2218,27 @@ html:not([data-theme="light"]) .mist-row:hover { background: #2a2c32; }
 
 /* TipTap sub-elementos */
 [data-theme="light"] .tiptap blockquote {
-  color: #5c4530;
-  background: rgba(122,79,10,0.06);
+  color: #FFFFE3;
+  background: rgba(247, 246, 243, 0.08);
 }
-[data-theme="light"] .tiptap strong { color: #1e140a; }
-[data-theme="light"] .tiptap mark   { background: rgba(122,79,10,0.2); }
-[data-theme="light"] .tiptap a      { color: #7a4f0a; }
+[data-theme="light"] .tiptap strong { color: #FFFFE3; }
+[data-theme="light"] .tiptap mark   { background: rgba(224, 122, 95, 0.28); }
+[data-theme="light"] .tiptap a      { color: #FFFFE3; }
 [data-theme="light"] .tiptap h1,
-[data-theme="light"] .tiptap h2     { color: #7a4f0a; }
-[data-theme="light"] .tiptap p.is-editor-empty:first-child::before { color: #b09878; }
+[data-theme="light"] .tiptap h2     { color: #FFFFE3; }
+[data-theme="light"] .tiptap p.is-editor-empty:first-child::before { color: rgba(247, 246, 243, 0.4); }
 
 /* Prose sub-elementos */
 [data-theme="light"] .prose-devotional blockquote {
-  color: #5c4530;
-  background: rgba(122,79,10,0.06);
+  color: #FFFFE3;
+  background: rgba(247, 246, 243, 0.08);
 }
-[data-theme="light"] .prose-devotional strong { color: #1e140a; }
-[data-theme="light"] .prose-devotional mark   { background: rgba(122,79,10,0.2); }
-[data-theme="light"] .prose-devotional a      { color: #7a4f0a; }
+[data-theme="light"] .prose-devotional strong { color: #FFFFE3; }
+[data-theme="light"] .prose-devotional mark   { background: rgba(224, 122, 95, 0.28); }
+[data-theme="light"] .prose-devotional a      { color: #FFFFE3; }
 [data-theme="light"] .prose-devotional h1,
 [data-theme="light"] .prose-devotional h2,
-[data-theme="light"] .prose-devotional h3     { color: #7a4f0a; }
+[data-theme="light"] .prose-devotional h3     { color: #FFFFE3; }
 
 /* bg-[#c9a65418] — capítulos estudados */
 [data-theme="light"] .bg-\[\#c9a65418\] { background: rgba(122,79,10,0.1); }
@@ -1691,79 +2286,104 @@ html:not([data-theme="light"]) .mist-row:hover { background: #2a2c32; }
   border-color: rgba(122, 79, 10, 0.85);
 }
 
-/* ─── BOTTOM NAV — floating glass pill ──────────────────────────────────── */
+/* ─── BOTTOM NAV — pílula fosca, item ativo expande ─────────────────────── */
 .bottom-nav {
   position: fixed;
   bottom: calc(0.7rem + env(safe-area-inset-bottom));
-  left: 0.75rem;
-  right: 0.75rem;
+  left: 50%;
   z-index: 50;
-  height: 58px;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   align-items: center;
-  justify-content: space-around;
-  padding: 0 4px;
+  gap: 2px;
+  width: max-content;
+  max-width: calc(100vw - 1.5rem);
+  height: 56px;
+  padding: 5px 6px;
   border-radius: 9999px;
-  background: rgba(18, 18, 20, 0.78);
-  backdrop-filter: blur(28px) saturate(1.5);
-  -webkit-backdrop-filter: blur(28px) saturate(1.5);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: var(--shadow-artifact), inset 0 1.5px 0 rgba(255,255,255,0.1);
-  transition: opacity 0.22s ease, transform 0.22s ease;
+  background: rgba(255, 255, 227, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 12px 40px -16px rgba(0, 0, 0, 0.45),
+    0 2px 10px rgba(16, 16, 14, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  -webkit-backdrop-filter: blur(28px) saturate(1.55);
+  backdrop-filter: blur(28px) saturate(1.55);
+  transform: translateX(-50%);
+  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+.bottom-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 227, 0.08));
+  pointer-events: none;
 }
 .bottom-nav-item {
+  position: relative;
+  z-index: 1;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 3px;
-  min-width: 56px;
-  padding: 6px 8px;
+  justify-content: center;
+  height: 46px;
+  min-width: 46px;
+  padding: 0 13px;
   border-radius: 9999px;
-  color: #a3a6af;
-  transform-origin: center;
-  transition: color 140ms var(--ease-out), background 140ms var(--ease-out), transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
+  color: #10100E;
+  background: transparent;
+  transition:
+    background 220ms var(--ease-out),
+    color 220ms var(--ease-out),
+    padding 220ms var(--ease-out);
+}
+.bottom-nav-ico {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
 }
 .bottom-nav-item span {
-  font-size: 9px;
+  display: inline-block;
+  max-width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 14px;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: -0.02em;
+  opacity: 0;
+  transition:
+    max-width 260ms var(--ease-out),
+    margin 260ms var(--ease-out),
+    opacity 180ms var(--ease-out);
 }
 .bottom-nav-item-active {
-  color: #ffffff;
-  background: rgba(255,255,255,0.08);
+  color: #10100E;
+  background: rgba(16, 16, 14, 0.08);
+  padding: 0 16px;
 }
-.bottom-nav-item:active { transform: scale(0.96); }
-@media (hover: hover) and (pointer: fine) {
-  .bottom-nav:hover .bottom-nav-item {
-    opacity: 0.4;
-    transform: scale(0.9);
-  }
-  .bottom-nav:hover .bottom-nav-item:hover {
-    opacity: 1;
-    transform: scale(1.12);
-    color: #ffffff;
-  }
+.bottom-nav-item-active span {
+  max-width: 5.5rem;
+  margin-left: 8px;
+  opacity: 1;
 }
+.bottom-nav-item:active { transform: scale(0.97); }
 @media (prefers-reduced-motion: reduce) {
-  .bottom-nav:hover .bottom-nav-item,
-  .bottom-nav:hover .bottom-nav-item:hover { transform: none; }
+  .bottom-nav-item,
+  .bottom-nav-item span { transition: none; }
 }
 @media (min-width: 768px) {
   .bottom-nav { display: none; }
 }
 
-/* Hide on scroll down */
-body.nav-hidden .bottom-nav {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(16px);
-}
-
-/* Hide when verse action bar is open */
+body.nav-hidden .bottom-nav,
 body.verse-bar-open .bottom-nav {
   opacity: 0;
   pointer-events: none;
-  transform: translateY(16px);
+  transform: translate(-50%, 18px);
 }
 
 /* ─── LIQUID GLASS ORBS ──────────────────────────────────────────────────── */
@@ -2008,18 +2628,37 @@ body.verse-bar-open .bottom-nav {
 
 /* ─── PAGE TRANSITION ────────────────────────────────────────────────────── */
 @keyframes pageIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.97);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
 }
-.animate-page-in { animation: pageIn 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+.animate-page-in {
+  animation: pageIn 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes lumaIconPop {
+  0% { transform: scale(0.7); }
+  55% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+@keyframes lumaCardIn {
+  from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
 
 /* ─── SCROLLBAR ──────────────────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #c2c2c2; border-radius: 99px; }
-::-webkit-scrollbar-thumb:hover { background: #1D3045; }
+::-webkit-scrollbar-thumb:hover { background: #10100E; }
 [data-theme="light"] ::-webkit-scrollbar-thumb { background: #c2c2c2; }
-[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: #1D3045; }
+[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: #10100E; }
 
 /* ─── PROSE (devocionais e notas) ────────────────────────────────────────── */
 .prose-devotional {
@@ -2028,7 +2667,7 @@ body.verse-bar-open .bottom-nav {
   font-size: 1.125rem;
   line-height: 1.7;
   letter-spacing: -0.01em;
-  color: #e2d9c5;
+  color: #FFFFE3;
 }
 .prose-devotional p { margin: 0 0 1em 0; }
 .prose-devotional blockquote {
@@ -2060,7 +2699,7 @@ body.verse-bar-open .bottom-nav {
   font-size: 1.125rem;
   line-height: 1.7;
   letter-spacing: -0.01em;
-  color: #e2d9c5;
+  color: #FFFFE3;
 }
 .tiptap p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
@@ -2104,6 +2743,253 @@ body.verse-bar-open .bottom-nav {
   transition: opacity 0.15s;
 }
 .note-link:hover { opacity: 0.65; }
+
+@media (min-width: 768px) {
+  .bible-device {
+    width: min(48rem, calc(100% - 5.5rem));
+    max-width: 48rem;
+    margin: 0.85rem auto 2.75rem;
+    padding: 2.25rem 2.75rem 2.85rem;
+  }
+  .bible-text {
+    font-size: 1.28rem;
+    line-height: 1.9;
+    max-width: 40rem;
+    column-count: 1;
+    column-rule: none;
+  }
+  .bible-text.bible-text-sm { font-size: 1.1rem; line-height: 1.85; }
+  .bible-text.bible-text-lg { font-size: 1.48rem; line-height: 1.95; }
+  .bible-verse-bar { max-width: min(40rem, calc(100% - 5.5rem)); }
+}
+
+/* ─── MOBILE — fosco, toque e leitura ────────────────────────────────────── */
+@media (max-width: 767px) {
+  .app-float-nav {
+    top: calc(8px + env(safe-area-inset-top));
+    left: 12px;
+    right: 12px;
+    height: auto;
+    min-height: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px 16px 10px;
+    border-radius: 26px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .app-ios-top { min-height: 44px; height: 44px; gap: 10px; }
+  .app-wordmark,
+  .app-nav-end { height: 32px; }
+  .app-ios-large-title {
+    display: block;
+    margin: 0;
+    padding: 2px 2px 10px;
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+    color: #FFFFFF;
+  }
+  .app-main {
+    padding-top: calc(7.35rem + env(safe-area-inset-top));
+    padding-bottom: calc(5.4rem + env(safe-area-inset-bottom));
+  }
+  .chapter-side-nav { display: none; }
+  .bottom-nav {
+    left: 12px;
+    right: 12px;
+    bottom: calc(0.55rem + env(safe-area-inset-bottom));
+    width: auto;
+    max-width: none;
+    height: 62px;
+    padding: 6px;
+    border-radius: 22px;
+    transform: none;
+    gap: 2px;
+  }
+  .bottom-nav-item {
+    flex: 1;
+    flex-direction: column;
+    height: auto;
+    min-width: 0;
+    padding: 4px 2px;
+    border-radius: 16px;
+    gap: 1px;
+  }
+  .bottom-nav-item span {
+    max-width: none;
+    margin-left: 0;
+    opacity: 1;
+    font-size: 10px;
+    font-weight: 500;
+  }
+  .bottom-nav-item-active {
+    background: rgba(241, 245, 249, 0.12);
+    padding: 4px 2px;
+    border-radius: 16px;
+  }
+  .bottom-nav-ico { width: 24px; height: 24px; }
+  .app-ios-large-title {
+    animation: pageIn 0.64s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .bottom-nav-item {
+    transition:
+      transform 0.38s cubic-bezier(0.34, 1.45, 0.64, 1),
+      background 0.25s ease,
+      color 0.25s ease;
+  }
+  .bottom-nav-item:active { transform: scale(0.86); }
+  .bottom-nav-item-active .bottom-nav-ico {
+    animation: lumaIconPop 0.5s cubic-bezier(0.34, 1.45, 0.64, 1);
+  }
+  .bible-verse-row {
+    animation: lumaCardIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--verse-i, 0) * 38ms);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bible-verse-row:active { transform: scale(0.975); }
+  .app-more-item {
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 160ms ease, background 160ms ease;
+  }
+  .app-more-item:active { transform: scale(0.97); }
+  .home-title,
+  .page-title {
+    animation: pageIn 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  body.nav-hidden .bottom-nav,
+  body.verse-bar-open .bottom-nav {
+    transform: translateY(110%);
+  }
+  .app-more-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 48;
+    border: 0;
+    padding: 0;
+    background: rgba(16, 16, 14, 0.42);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    animation: moreScrimIn 0.32s ease both;
+  }
+  .app-more-panel {
+    top: auto;
+    bottom: calc(5.35rem + env(safe-area-inset-bottom));
+    left: auto;
+    right: 1.15rem;
+    width: calc(100vw - 2.3rem);
+    max-width: 26rem;
+    max-height: min(62vh, 28rem);
+    padding: 28px 12px 16px;
+    border-radius: 22px;
+    overflow-x: auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: rgba(11, 9, 19, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.48), inset 0 1px rgba(255, 255, 255, 0.06);
+    -webkit-backdrop-filter: blur(18px) saturate(75%);
+    backdrop-filter: blur(18px) saturate(75%);
+    transform: none;
+    transform-origin: bottom right;
+  }
+  .app-more-row { flex-wrap: wrap; }
+  .bottom-nav-item-trail::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 16%;
+    bottom: 16%;
+    width: 1px;
+    background: rgba(16, 16, 14, 0.14);
+  }
+  body.nav-hidden .app-more-panel {
+    transform: translateY(120%);
+  }
+
+  .site-home {
+    padding: 1.25rem 1.1rem 2.5rem;
+    gap: 2rem;
+  }
+  .home-title,
+  .page-title { font-size: clamp(1.65rem, 8vw, 2.15rem); }
+
+  .bible-device {
+    margin: 0.35rem 0.55rem 1.25rem;
+    padding: 1.05rem 0.7rem 1.5rem;
+    border-radius: 28px;
+  }
+  .bible-swipe { min-height: calc(100dvh - 8.5rem); }
+  .bible-text { font-size: 1.16rem; line-height: 1.85; max-width: none; column-count: 1; column-rule: none; }
+  .bible-text.bible-text-sm { font-size: 1.02rem; line-height: 1.74; }
+  .bible-text.bible-text-lg { font-size: 1.32rem; line-height: 1.82; }
+  .bible-verse-row {
+    grid-template-columns: 1.65rem minmax(0, 1fr);
+    column-gap: 8px;
+    margin: 0 -4px;
+    padding: 0.62rem 6px;
+    border-radius: 14px;
+  }
+  .bible-verse-row::before { border-radius: 14px; }
+  .verse-number { font-size: 12px; }
+  .verse-hl,
+  .hl-yellow, .hl-green, .hl-blue, .hl-red, .hl-purple {
+    border-radius: 0.85em;
+    padding: 0.1em 0.42em;
+  }
+  .bible-tools {
+    gap: 8px 10px;
+    margin-top: 14px;
+    font-size: 12px;
+  }
+  .bible-tools button,
+  .bible-tools a { min-height: 32px; min-width: 28px; }
+  .bible-book-title { font-size: clamp(1.7rem, 9vw, 2.25rem); }
+  .bible-chapter-track { width: 64px; }
+
+  .bible-verse-bar {
+    left: 0.55rem;
+    right: 0.55rem;
+    bottom: calc(0.85rem + env(safe-area-inset-bottom));
+    padding: 12px 10px 14px;
+    border-radius: 22px;
+  }
+  .bible-marker {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px 14px 8px 8px;
+  }
+  .bible-marker-name { display: none; }
+  .bible-verse-bar-inks { padding-bottom: 4px; }
+  .bible-verse-action {
+    min-width: 4.4rem;
+    flex: 0 0 auto;
+  }
+
+  .auth-inner { padding: 16px 16px 28px; }
+  .auth-nav span { max-width: 42vw; }
+  .auth-card { border-radius: 20px; }
+  .auth-card-body { padding: 22px 16px; }
+  .auth-field-group:hover,
+  .auth-field-group:focus-within { transform: none; }
+  .auth-field-group:hover .auth-field,
+  .auth-field-group:focus-within .auth-field {
+    padding: 16px;
+  }
+
+  .quote-card,
+  .artifact-card,
+  .card-soft { border-radius: 16px; }
+}
+
+@media (hover: none) {
+  .quote-card:hover,
+  .mist-row:hover,
+  .artifact-card:hover,
+  .card-soft:hover,
+  .pill-action:hover { transform: none; }
+}
 
 /* ─── IMPRESSÃO / PDF ────────────────────────────────────────────────────── */
 @media print {
@@ -2171,3 +3057,361 @@ html:not([data-theme="light"]) .placeholder\:text-\[\#2e2b42\]::placeholder { co
 /* Fundos com opacidade — barra da Bíblia e modais */
 html:not([data-theme="light"]) .bg-\[\#12111e\]\/90 { background: rgba(18,18,20,0.90); }
 html:not([data-theme="light"]) .bg-\[\#12111e\]\/95 { background: rgba(18,18,20,0.95); }
+
+/* ─── MOBILE ONLY — Motivation layout + Wiser black/blue ─────────────────── */
+@media (max-width: 767px) {
+  [data-theme="light"] body {
+    background: #10100E;
+    color: #F5F5F7;
+  }
+  [data-theme="light"] body::before { display: none; }
+  [data-theme="light"] .bg-glass-base { background: #10100E; }
+
+  [data-theme="light"] .app-float-nav {
+    background: rgba(0, 0, 0, 0.82);
+    color: #F5F5F7;
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: none;
+    -webkit-backdrop-filter: saturate(1.8) blur(20px);
+    backdrop-filter: saturate(1.8) blur(20px);
+  }
+  [data-theme="light"] .app-float-nav::before { display: none; }
+  [data-theme="light"] .app-ios-large-title { color: #FFFFFF; }
+  [data-theme="light"] .app-nav-link { color: #8C8C7D; }
+  [data-theme="light"] .app-nav-link-active {
+    color: #FFFFFF;
+    background: transparent;
+  }
+
+  [data-theme="light"] .app-more-panel {
+    background: rgba(14, 14, 14, 0.94);
+    border-color: #292929;
+    color: #ecece8;
+    border-radius: 14px;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.48);
+  }
+  [data-theme="light"] .app-more-panel::before { display: none; }
+
+  [data-theme="light"] .bottom-nav {
+    background: rgba(255, 255, 227, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow:
+      0 12px 36px -14px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    -webkit-backdrop-filter: blur(28px) saturate(1.55);
+    backdrop-filter: blur(28px) saturate(1.55);
+  }
+  [data-theme="light"] .bottom-nav-item { color: #10100E; }
+  [data-theme="light"] .bottom-nav-item-active {
+    color: #10100E;
+    background: rgba(16, 16, 14, 0.08);
+    border-radius: 16px;
+  }
+
+  [data-theme="light"] .bible-device {
+    width: auto;
+    max-width: none;
+    margin: 0.35rem 0.7rem 1.5rem;
+    padding: 1.15rem 1.05rem 1.85rem;
+    border: 1px solid rgba(96, 96, 85, 0.45);
+    border-radius: 28px;
+    background: #10100E;
+    box-shadow: none;
+  }
+  [data-theme="light"] .bible-device::before,
+  [data-theme="light"] .bible-device::after { display: none; }
+  [data-theme="light"] .bible-swipe { background: #10100E; min-height: calc(100dvh - 7.5rem); }
+
+  [data-theme="light"] .bible-book-title {
+    font-size: clamp(2.55rem, 13vw, 3.55rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    color: #FFFFFF;
+  }
+  [data-theme="light"] .bible-chapter-meta,
+  [data-theme="light"] .bible-read-hint,
+  [data-theme="light"] .bible-chapter-meta { color: #8C8C7D; }
+  [data-theme="light"] .bible-chapter-now { color: #FFFFFF; }
+  [data-theme="light"] .bible-chapter-track { background: rgba(255, 255, 255, 0.12); }
+  [data-theme="light"] .bible-chapter-track > span { background: #f1f5f9; }
+  [data-theme="light"] .chapter-watermark { opacity: 0.1; }
+
+  [data-theme="light"] .bible-tools {
+    color: #8C8C7D;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0;
+    padding: 3px;
+    border-radius: 18px;
+    background: #161614;
+  }
+  [data-theme="light"] .bible-tools button,
+  [data-theme="light"] .bible-tools a {
+    padding: 7px 9px;
+    border-radius: 14px;
+  }
+  [data-theme="light"] .bible-tools button:hover,
+  [data-theme="light"] .bible-tools a:hover,
+  [data-theme="light"] .bible-tools .is-on {
+    color: #10100E;
+    background: #f1f5f9;
+  }
+
+  [data-theme="light"] .bible-text {
+    color: #FFFFE3;
+    font-size: 1.22rem;
+    line-height: 1.55;
+    max-width: none;
+  }
+  [data-theme="light"] .bible-text.bible-text-sm { font-size: 1.08rem; }
+  [data-theme="light"] .bible-text.bible-text-lg { font-size: 1.38rem; line-height: 1.5; }
+
+  [data-theme="light"] .bible-verse-row {
+    background: #161614;
+    margin: 0 0 10px;
+    padding: 1.2rem 1.15rem;
+    border-radius: 28px;
+  }
+  [data-theme="light"] .bible-verse-row::before { display: none; }
+  [data-theme="light"] .bible-verse-row.is-selected { outline: 1.5px solid #f1f5f9; }
+  [data-theme="light"] .verse-number { color: #f1f5f9; }
+  [data-theme="light"] .bible-section-heading { color: #8C8C7D; }
+
+  [data-theme="light"] .bible-device .pill-action {
+    color: #F5F5F7;
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+  [data-theme="light"] .bible-device .pill-action-fill {
+    background: #f1f5f9;
+    color: #FFFFFF;
+    border-color: #f1f5f9;
+  }
+
+  [data-theme="light"] .bible-verse-bar {
+    background: #161614;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 24px;
+  }
+  [data-theme="light"] .bible-verse-bar::before { display: none; }
+
+  [data-theme="light"] .home-title,
+  [data-theme="light"] .page-title { color: #FFFFFF; }
+}
+
+/* ─── TEMA CLARO — papel linen só no mobile ──────────────────────────────── */
+@media (max-width: 767px) {
+html[data-theme="light"] {
+  color-scheme: light;
+}
+html[data-theme="light"] body {
+  background: #FFFFE3;
+  color: #10100E;
+}
+html[data-theme="light"] body::before { display: none; }
+html[data-theme="light"] .bg-glass-base,
+html[data-theme="light"] .bg-base { background: #FFFFE3; }
+html[data-theme="light"] .bg-surface { background: #f4f4e8; }
+html[data-theme="light"] .bg-raised { background: #ffffff; }
+
+html[data-theme="light"] .app-float-nav {
+  background: rgba(255, 255, 227, 0.78);
+  color: #10100E;
+  border-color: rgba(16, 16, 14, 0.12);
+  box-shadow:
+    0 12px 36px -18px rgba(16, 16, 14, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+html[data-theme="light"] .app-float-nav::before { display: none; }
+html[data-theme="light"] .app-wordmark,
+html[data-theme="light"] .app-ios-large-title { color: #10100E; }
+html[data-theme="light"] .app-nav-link { color: #606055; }
+html[data-theme="light"] .app-nav-link-active {
+  color: #10100E;
+  background: rgba(16, 16, 14, 0.07);
+}
+html[data-theme="light"] .app-nav-cluster:hover .app-nav-link:hover { color: #10100E; }
+html[data-theme="light"] .app-nav-icon { color: #606055; }
+html[data-theme="light"] .app-nav-icon:hover {
+  color: #10100E;
+  background: rgba(16, 16, 14, 0.06);
+}
+
+html[data-theme="light"] .app-more-panel {
+  background: rgba(14, 14, 14, 0.92);
+  color: #ecece8;
+  border-color: #292929;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.48), inset 0 1px rgba(255, 255, 255, 0.035);
+}
+html[data-theme="light"] .app-more-panel::before { display: none; }
+html[data-theme="light"] .app-more-kicker,
+html[data-theme="light"] .app-more-label { color: #858580; }
+html[data-theme="light"] .app-more-title { color: #ecece8; }
+html[data-theme="light"] .app-more-item { color: #858580; background: rgba(21, 21, 20, 0.9); }
+html[data-theme="light"] .app-more-hint { color: #858580; }
+html[data-theme="light"] .app-more-item[data-dock-near="true"],
+html[data-theme="light"] .app-more-item:hover {
+  color: #ecece8;
+  border-color: #41413e;
+  background: rgba(27, 27, 26, 0.94);
+}
+html[data-theme="light"] .app-more-item-active {
+  color: #111;
+  border-color: #e8e8e3;
+  background: #e8e8e3;
+}
+html[data-theme="light"] .app-more-ico {
+  background: none;
+  border: 0;
+  color: inherit;
+}
+html[data-theme="light"] .app-more-scrim { background: rgba(16, 16, 14, 0.28); }
+
+html[data-theme="light"] .bottom-nav {
+  background: rgba(255, 255, 227, 0.86);
+  border: 1px solid rgba(16, 16, 14, 0.1);
+  box-shadow:
+    0 12px 36px -14px rgba(16, 16, 14, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+html[data-theme="light"] .bottom-nav-item { color: #10100E; }
+html[data-theme="light"] .bottom-nav-item-active {
+  color: #10100E;
+  background: rgba(16, 16, 14, 0.08);
+}
+html[data-theme="light"] .bottom-nav-item-trail::before { background: rgba(16, 16, 14, 0.14); }
+
+html[data-theme="light"] .home-title,
+html[data-theme="light"] .page-title,
+html[data-theme="light"] .section-title { color: #10100E; }
+html[data-theme="light"] .page-desc,
+html[data-theme="light"] .home-stat-label,
+html[data-theme="light"] .site-kicker,
+html[data-theme="light"] .site-read-lede { color: #606055; }
+html[data-theme="light"] .home-stat { color: #10100E; }
+
+html[data-theme="light"] .card-soft,
+html[data-theme="light"] .quote-card,
+html[data-theme="light"] .quote-card-accent,
+html[data-theme="light"] .artifact-card,
+html[data-theme="light"] .mist-row,
+html[data-theme="light"] .surface,
+html[data-theme="light"] .surface-raised,
+html[data-theme="light"] .glass-card {
+  background: #ffffff;
+  color: #10100E;
+  border-color: rgba(16, 16, 14, 0.08);
+  box-shadow: none;
+}
+html[data-theme="light"] .card-soft::before,
+html[data-theme="light"] .quote-card::before,
+html[data-theme="light"] .artifact-card::before,
+html[data-theme="light"] .mist-row::before,
+html[data-theme="light"] .glass-card::before,
+html[data-theme="light"] .surface::before { display: none; }
+
+html[data-theme="light"] .app-input {
+  background: #ffffff;
+  color: #10100E;
+  border-color: rgba(16, 16, 14, 0.14);
+}
+html[data-theme="light"] .app-input::placeholder { color: #8C8C7D; }
+
+html[data-theme="light"] .pill-action {
+  color: #10100E;
+  border-color: rgba(16, 16, 14, 0.16);
+}
+html[data-theme="light"] .pill-action-fill {
+  background: #10100E;
+  color: #FFFFE3;
+  border-color: #10100E;
+}
+
+html[data-theme="light"] .chip { color: #606055; }
+html[data-theme="light"] .chip-on {
+  background: #10100E;
+  color: #FFFFE3;
+}
+
+html[data-theme="light"] .bible-float-bar { color: #606055; background: transparent; }
+html[data-theme="light"] .bible-version:hover,
+html[data-theme="light"] .bible-version-active,
+html[data-theme="light"] .bible-ctrl-active { color: #10100E; }
+html[data-theme="light"] .bible-stage,
+html[data-theme="light"] .bible-swipe,
+html[data-theme="light"] .bible-device { background: #FFFFE3; }
+html[data-theme="light"] .bible-text,
+html[data-theme="light"] .bible-book-title,
+html[data-theme="light"] .chapter-heading,
+html[data-theme="light"] .bible-chapter-now { color: #10100E; }
+html[data-theme="light"] .verse-number { color: #8C8C7D; }
+html[data-theme="light"] .bible-section-heading,
+html[data-theme="light"] .bible-read-hint,
+html[data-theme="light"] .bible-chapter-meta { color: #606055; }
+html[data-theme="light"] .bible-verse-row { background: #ffffff; }
+html[data-theme="light"] .bible-verse-row.is-selected { outline: 1.5px solid #10100E; background: #fff; }
+html[data-theme="light"] .bible-tools {
+  background: #f2f2e6;
+  color: #606055;
+}
+html[data-theme="light"] .bible-tools button:hover,
+html[data-theme="light"] .bible-tools a:hover,
+html[data-theme="light"] .bible-tools .is-on {
+  color: #FFFFE3;
+  background: #10100E;
+}
+html[data-theme="light"] .bible-verse-bar {
+  background: #ffffff;
+  border-color: rgba(16, 16, 14, 0.1);
+  color: #10100E;
+}
+html[data-theme="light"] .bible-verse-bar-ref { color: #10100E; }
+html[data-theme="light"] .bible-verse-action { color: #606055; }
+html[data-theme="light"] .prose-devotional,
+html[data-theme="light"] .tiptap { color: #10100E; }
+html[data-theme="light"] .title-field { color: #10100E; border-bottom-color: rgba(16, 16, 14, 0.18); }
+
+html[data-theme="light"] .text-\[\#FFFFE3\] { color: #10100E; }
+html[data-theme="light"] .text-\[\#c9c0a8\] { color: #2a2724; }
+html[data-theme="light"] .text-\[\#8a8375\] { color: #53504c; }
+html[data-theme="light"] .text-\[\#55524a\] { color: #66635f; }
+html[data-theme="light"] .text-\[\#3d3a55\] { color: #8a8880; }
+html[data-theme="light"] .text-\[\#10100E\] { color: #10100E; }
+html[data-theme="light"] .text-\[\#17191c\] { color: #10100E; }
+html[data-theme="light"] .bg-\[\#12111e\],
+html[data-theme="light"] .bg-\[\#0e0d19\],
+html[data-theme="light"] .bg-\[\#211f31\] { background: #ffffff; }
+html[data-theme="light"] .bg-\[\#1a1928\] { background: #f4f4e8; }
+
+@media (max-width: 767px) {
+  html[data-theme="light"] .app-float-nav {
+    background: rgba(255, 255, 227, 0.86);
+    color: #10100E;
+    border-color: rgba(16, 16, 14, 0.1);
+    box-shadow: none;
+  }
+  html[data-theme="light"] .app-ios-large-title { color: #10100E; }
+  html[data-theme="light"] .app-more-panel {
+    background: rgba(14, 14, 14, 0.94);
+    color: #ecece8;
+    border-color: #292929;
+  }
+  html[data-theme="light"] .bible-device,
+  html[data-theme="light"] .bible-swipe {
+    background: #FFFFE3;
+    border-color: rgba(16, 16, 14, 0.12);
+  }
+  html[data-theme="light"] .bible-book-title,
+  html[data-theme="light"] .bible-text,
+  html[data-theme="light"] .home-title,
+  html[data-theme="light"] .page-title { color: #10100E; }
+  html[data-theme="light"] .bible-verse-row { background: #ffffff; }
+  html[data-theme="light"] .bible-tools { background: #f2f2e6; color: #606055; }
+  html[data-theme="light"] .bible-verse-bar { background: #ffffff; }
+  html[data-theme="light"] .bible-device .pill-action { color: #10100E; border-color: rgba(16, 16, 14, 0.16); }
+  html[data-theme="light"] .bible-device .pill-action-fill {
+    background: #10100E;
+    color: #FFFFE3;
+    border-color: #10100E;
+  }
+}
+}

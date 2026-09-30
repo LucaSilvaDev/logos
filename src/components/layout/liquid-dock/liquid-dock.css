@@ -1,0 +1,153 @@
+@property --acc {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e4531f;
+}
+
+.ldock {
+  --acc: #e4531f;
+  --ldock-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  z-index: 6;
+  flex: none;
+  color: #b9b5cf;
+  transition: --acc 0.6s var(--ldock-ease);
+}
+
+.ldock__glow {
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 100%;
+  height: 140%;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--acc) 42%, transparent),
+    transparent
+  );
+  filter: blur(22px);
+  will-change: transform;
+  opacity: 0.9;
+}
+
+.ldock__skin {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.45));
+}
+
+.ldock__hit {
+  position: absolute;
+  top: 0;
+  border: 0;
+  padding: 0 0 2px;
+  background: none;
+  cursor: pointer;
+  color: inherit;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  outline: none;
+}
+
+.ldock__hit svg,
+.ldock__hit .ldock__ico {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+}
+
+.ldock__hit svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity 0.25s, transform 0.3s var(--ldock-ease);
+}
+
+.ldock__hit .ldock__ico svg {
+  width: 22px;
+  height: 22px;
+}
+
+.ldock__hit:hover svg,
+.ldock__hit:hover .ldock__ico {
+  transform: scale(1.12);
+}
+
+.ldock__hit.is-active svg,
+.ldock__hit.is-active .ldock__ico {
+  opacity: 0;
+}
+
+.ldock__hit:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.ldock__bead {
+  position: absolute;
+  left: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  will-change: transform;
+  background: radial-gradient(
+    circle at 50% 22%,
+    color-mix(in srgb, var(--acc) 80%, #fff) 0%,
+    var(--acc) 62%
+  );
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--acc) 55%, transparent));
+  color: rgba(16, 10, 12, 0.85);
+  pointer-events: none;
+}
+
+.ldock__bead::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.ldock__bead svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ldock__label {
+  position: absolute;
+  left: 0;
+  transform: translateX(-50%);
+  will-change: transform;
+  font: 500 11px/1 Inter, system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  color: var(--acc);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.ldock.is-more .ldock__label {
+  font-size: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ldock {
+    transition: none;
+  }
+  .ldock__glow,
+  .ldock__bead,
+  .ldock__label {
+    will-change: auto;
+  }
+}
