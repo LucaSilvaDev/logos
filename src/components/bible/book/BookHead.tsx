@@ -77,9 +77,7 @@ export function BookHead({
             <PenLine aria-hidden />
           </button>
         )}
-        {(full || focusMode) && (
-          <button type="button" onClick={toggleFocus} aria-label={focusLabel} title={focusLabel}><FocusIcon aria-hidden /></button>
-        )}
+        <button type="button" onClick={toggleFocus} aria-label={focusLabel} title={focusLabel}><FocusIcon aria-hidden /></button>
         <button type="button" className={cn(open && "is-on")} data-look-panel onClick={() => setOpen(o => !o)}
           aria-expanded={open} aria-label="Ajustar a leitura" title="Ajustar a leitura">
           <ALargeSmall aria-hidden />
@@ -107,9 +105,8 @@ export function BookHead({
           <section><h2>Página</h2><ThemePicker /></section>
           <section><h2>Foto de fundo</h2><ScenePicker /></section>
           {!full && !focusMode && (
-            <section className="grid grid-cols-2 gap-2">
-              <Link href="/biblia/busca" className="btn btn-small"><Search aria-hidden />Buscar</Link>
-              <button type="button" className="btn btn-small" onClick={toggleFocus}><FocusIcon aria-hidden />{focusLabel}</button>
+            <section className="grid">
+              <Link href="/biblia/busca" className="btn btn-small"><Search aria-hidden />Buscar na Bíblia</Link>
             </section>
           )}
         </div>

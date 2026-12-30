@@ -302,7 +302,7 @@ html:not([data-theme="light"]) #bk-curl-up stop:nth-child(1) { --k: 8%; }
 /* ─── O título que mergulha e a cápsula de ferramentas ───────────────────── */
 /* Vêm antes das páginas no DOM: o título passa por trás do livro sem z-index. */
 .bk-head { position: absolute; right: 0; bottom: 100%; left: 0; height: var(--head); color: #fff; --side: 330px; }
-.bk-head[data-compact="true"] { --side: 114px; }
+.bk-head[data-compact="true"] { --side: 160px; }
 .bk-title {
   position: absolute;
   bottom: -0.17em;
@@ -364,6 +364,12 @@ html:not([data-theme="light"]) #bk-curl-up stop:nth-child(1) { --k: 8%; }
 }
 @keyframes lookPop { from { opacity: 0; transform: translateY(-10px) scale(0.96); } }
 .bk-look h2 { margin-bottom: 8px; font-size: 14.5px; font-weight: 600; color: var(--tone-soft); }
+/* Tela baixa: o painel termina antes do dock. */
+@media (max-height: 760px) {
+  .bk-look { gap: 11px; padding: 16px 18px 12px; }
+  .bk-look h2 { margin-bottom: 5px; }
+}
+@media (max-height: 680px) and (min-width: 700px) { .bk-look h2 { display: none; } }
 
 .bk-toast {
   position: fixed;
