@@ -37,7 +37,7 @@ export function Landing() {
 
       <main className="lp">
         <section className="lp-hero">
-          <h1>Leia a Bíblia <br className="max-sm:hidden" />virando a página</h1>
+          <h1>Leia a Bíblia <br className="max-sm:hidden" />toda e sempre!</h1>
           <div className="lp-act">
             <p>Grife, anote e volte amanhã ao mesmo versículo.</p>
             <Link href="/cadastro" className="btn btn-main btn-big">Criar conta e começar</Link>
