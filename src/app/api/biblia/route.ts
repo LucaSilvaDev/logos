@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server"
+import { after, NextResponse } from "next/server"
 import { ApiClient, BibleClient } from "@youversion/platform-core"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
-import { parseYVHtml, parseBibliaOnlineHtml, type Verse } from "@/lib/bible-parsers"
+import { isChapterOf } from "@/lib/bible-reader"
+import { parseYVHtml, parseBibliaOnlineHtml, isContaminatedVerse, sanitizeVerses, type Verse } from "@/lib/bible-parsers"
 
 export const dynamic = "force-dynamic"
 
@@ -17,15 +18,23 @@ function jsonChapter(
 }
 
 function cacheVerses(book: string, chapter: number, version: string, verses: Verse[]) {
-  const data = verses.map(v => ({
-    id:      `${version}-${book}-${chapter}-${v.number}`,
-    book,
-    chapter,
-    verse:   v.number,
-    version,
-    text:    v.text,
-  }))
-  db.bibleVerse.createMany({ data, skipDuplicates: true } as Parameters<typeof db.bibleVerse.createMany>[0]).catch(() => {})
+  const clean = sanitizeVerses(verses)
+  if (clean.length === 0) return
+  // Sem o after(), a função pode ser encerrada na Vercel antes de gravar.
+  after(() => Promise.all(clean.map(v =>
+    db.bibleVerse.upsert({
+      where: { book_chapter_verse_version: { book, chapter, verse: v.number, version } },
+      create: {
+        id: `${version}-${book}-${chapter}-${v.number}`,
+        book,
+        chapter,
+        verse: v.number,
+        version,
+        text: v.text,
+      },
+      update: { text: v.text },
+    }),
+  )).catch(err => console.error("[biblia/cache] write failed", err)))
 }
 
 async function readFromCache(book: string, chapter: number, version: string) {
@@ -35,8 +44,11 @@ async function readFromCache(book: string, chapter: number, version: string) {
     select: { verse: true, text: true },
   })
   if (rows.length === 0) return null
-  if (rows.some(r => !r.text || r.text.trim() === "")) return null
-  return rows.map(r => ({ number: r.verse, text: r.text }))
+  if (rows.some(r => !r.text || r.text.trim() === "" || isContaminatedVerse(r.text))) {
+    after(() => db.bibleVerse.deleteMany({ where: { book, chapter, version } }).catch(() => {}))
+    return null
+  }
+  return sanitizeVerses(rows.map(r => ({ number: r.verse, text: r.text })))
 }
 
 async function tryCache(bookId: string, chapter: string, version: string) {
@@ -83,7 +95,7 @@ async function fetchFromYouVersion(bookId: string, chapter: string) {
     const client  = getYVClient()
     const passage = await client.getPassage(YV_NVI_ID, usfm, "html")
     const content = (passage as { content?: string }).content ?? ""
-    const verses  = parseYVHtml(content)
+    const verses  = sanitizeVerses(parseYVHtml(content))
 
     if (verses.length === 0) {
       console.error("[biblia/youversion] Empty verses", { usfm, contentLength: content.length })
@@ -138,7 +150,7 @@ async function fetchFromBibliaOnline(bookId: string, chapter: string, version: s
     }
 
     const html   = await res.text()
-    const verses = parseBibliaOnlineHtml(html)
+    const verses = sanitizeVerses(parseBibliaOnlineHtml(html))
 
     if (verses.length === 0) {
       console.error("[biblia/bibliaonline] No verses parsed", { version, bookId, chapter, htmlLen: html.length })
@@ -153,7 +165,7 @@ async function fetchFromBibliaOnline(bookId: string, chapter: string, version: s
   }
 }
 
-const SUPPORTED_VERSIONS = new Set(["nvi", "naa", "nvt"])
+const SUPPORTED_VERSIONS = new Set(["nvi", "naa", "nvt", "a21"])
 
 export async function GET(req: Request) {
   const session = await auth()
@@ -168,9 +180,13 @@ export async function GET(req: Request) {
 
   if (!SUPPORTED_VERSIONS.has(version)) {
     return NextResponse.json(
-      { error: "VERSION_UNSUPPORTED", detail: "Use nvi, naa ou nvt" },
+      { error: "VERSION_UNSUPPORTED", detail: "Use nvi, naa, nvt ou a21" },
       { status: 400 },
     )
+  }
+
+  if (!/^\d{1,3}$/.test(chapter) || !isChapterOf(bookId, Number(chapter))) {
+    return NextResponse.json({ error: "CHAPTER_NOT_FOUND" }, { status: 400 })
   }
 
   const cached = await tryCache(bookId, chapter, version)

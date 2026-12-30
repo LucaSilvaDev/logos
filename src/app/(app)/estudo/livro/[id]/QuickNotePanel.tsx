@@ -1,87 +1,48 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Plus, X, Loader2, PenLine } from "lucide-react"
+import { submitJson } from "@/lib/submit-json"
 
 export function QuickNotePanel({ bookName }: { bookName: string }) {
-  const router  = useRouter()
-  const [open,    setOpen]    = useState(false)
+  const router = useRouter()
   const [chapter, setChapter] = useState("")
   const [content, setContent] = useState("")
-  const [saving,  setSaving]  = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState("")
 
-  async function save() {
-    if (!content.trim()) return
+  async function save(e: React.FormEvent) {
+    e.preventDefault()
     setSaving(true)
-    const chap  = parseInt(chapter) || null
-    const title = chap ? `${bookName} ${chap}` : bookName
+    setError("")
+    const chap = parseInt(chapter) || null
     try {
-      await fetch("/api/estudo", {
-        method:  "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, content: content.trim(), book: bookName, chapter: chap, type: "application" }),
+      await submitJson("/api/estudo", "POST", {
+        title: chap ? `${bookName} ${chap}` : bookName,
+        content: content.trim(), book: bookName, chapter: chap, type: "application",
       })
       setContent("")
       setChapter("")
-      setOpen(false)
       router.refresh()
-    } finally {
-      setSaving(false)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "A nota não foi salva. Tente de novo.")
     }
-  }
-
-  if (!open) {
-    return (
-      <button
-        onClick={() => setOpen(true)}
-        className="text-link"
-      >
-        <PenLine className="w-3.5 h-3.5" /> Nota rápida
-      </button>
-    )
+    setSaving(false)
   }
 
   return (
-    <div className="candle-flame card-soft px-4 py-4 space-y-3">
-      <div className="flex items-center justify-between">
-        <p className="text-[14px]">Nova nota · {bookName}</p>
-        <button onClick={() => setOpen(false)} className="text-[#3d3a55] hover:text-[#55524a] transition-colors">
-          <X className="w-3.5 h-3.5" />
-        </button>
+    <form onSubmit={save} className="sheet">
+      <label htmlFor="nota" className="label">Nota rápida em {bookName}</label>
+      <textarea id="nota" value={content} onChange={e => setContent(e.target.value)} rows={3} maxLength={5000} required className="input min-h-28" />
+      {error && <p role="alert" className="mt-2 text-bad">{error}</p>}
+      <div className="mt-3 flex flex-wrap items-end gap-3">
+        <label className="w-24"><span className="label">Capítulo</span>
+          <input type="number" inputMode="numeric" min={1} max={150} value={chapter} onChange={e => setChapter(e.target.value)} className="input" />
+        </label>
+        <button type="submit" disabled={saving || !content.trim()} className="btn btn-main">{saving ? "Salvando…" : "Salvar nota"}</button>
+        <Link href={`/estudo/nova?book=${encodeURIComponent(bookName)}`} className="btn btn-bare">Abrir a folha inteira</Link>
       </div>
-      <input
-        value={chapter}
-        onChange={e => setChapter(e.target.value)}
-        type="number"
-        min={1}
-        placeholder="Capítulo (opcional)"
-        className="w-full px-3 py-1.5 text-xs bg-[#12111e] rounded-lg text-[#c9c0a8] placeholder:text-[#3d3a55] border border-[#2e2b42] font-serif outline-none focus:border-[#17191c] transition-colors"
-      />
-      <textarea
-        value={content}
-        onChange={e => setContent(e.target.value)}
-        placeholder="Pontos importantes, observações, insights exegéticos..."
-        autoFocus
-        rows={4}
-        className="w-full px-3 py-2 text-sm bg-[#12111e] rounded-lg text-[#c9c0a8] placeholder:text-[#3d3a55] border border-[#2e2b42] font-serif outline-none focus:border-[#17191c] transition-colors resize-none leading-relaxed"
-      />
-      <div className="flex justify-end gap-3">
-        <button
-          onClick={() => setOpen(false)}
-          className="text-xs text-[#3d3a55] hover:text-[#55524a] font-serif transition-colors"
-        >
-          Cancelar
-        </button>
-        <button
-          onClick={save}
-          disabled={saving || !content.trim()}
-          className="text-link disabled:opacity-40"
-        >
-          {saving && <Loader2 className="w-3 h-3 animate-spin" />}
-          Salvar nota
-        </button>
-      </div>
-    </div>
+    </form>
   )
 }

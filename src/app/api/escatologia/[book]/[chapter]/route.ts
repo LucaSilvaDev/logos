@@ -2,25 +2,10 @@ import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { isProphetic } from "@/lib/prophetic-books"
 import { sanitizePlainText } from "@/lib/sanitize"
 
 type Params = { params: Promise<{ book: string; chapter: string }> }
-
-// Allowlist of prophetic books — keep in sync with PROPHETIC_BOOKS in
-// src/app/(app)/escatologia/page.tsx. Prevents storing arbitrary book names
-// in the database (poisoning) and locks the API to known references.
-const PROPHETIC_BOOKS = new Set([
-  "Isaías", "Jeremias", "Ezequiel", "Daniel",
-  "Oséias", "Joel", "Amós", "Miquéias", "Zacarias", "Malaquias",
-  "Mateus", "Marcos", "Lucas", "João", "Atos", "Romanos",
-  "1 Coríntios", "1 Tessalonicenses", "2 Tessalonicenses",
-  "2 Pedro", "Apocalipse",
-])
-
-function parseChapter(raw: string): number | null {
-  const n = parseInt(raw, 10)
-  return Number.isInteger(n) && n >= 1 && n <= 200 ? n : null
-}
 
 const schema = z.object({
   title:                 z.string().max(300).optional(),
@@ -49,8 +34,8 @@ export async function GET(_req: Request, { params }: Params) {
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
   const decodedBook = decodeURIComponent(book)
-  const chapterNum  = parseChapter(chapter)
-  if (!PROPHETIC_BOOKS.has(decodedBook) || chapterNum === null) {
+  const chapterNum  = Number(chapter)
+  if (!isProphetic(decodedBook, chapterNum)) {
     return NextResponse.json({ error: "Invalid book or chapter" }, { status: 400 })
   }
 
@@ -68,8 +53,8 @@ export async function POST(req: Request, { params }: Params) {
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
   const decodedBook = decodeURIComponent(book)
-  const chapterNum  = parseChapter(chapter)
-  if (!PROPHETIC_BOOKS.has(decodedBook) || chapterNum === null) {
+  const chapterNum  = Number(chapter)
+  if (!isProphetic(decodedBook, chapterNum)) {
     return NextResponse.json({ error: "Invalid book or chapter" }, { status: 400 })
   }
 

@@ -1,6 +1,12 @@
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { NextResponse } from "next/server"
+import { z } from "zod"
+import { isChapterOf } from "@/lib/bible-reader"
+
+const chapterSchema = z
+  .object({ book: z.string(), chapter: z.number().int() })
+  .refine(c => isChapterOf(c.book, c.chapter))
 
 // GET /api/biblia/read?book=GEN  → list of read chapters for that book
 // GET /api/biblia/read            → all read chapters { book, chapter }[]
@@ -25,8 +31,9 @@ export async function POST(req: Request) {
   const session = await auth()
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
-  const { book, chapter } = await req.json()
-  if (!book || !chapter) return NextResponse.json({ error: "Invalid data" }, { status: 400 })
+  const parsed = chapterSchema.safeParse(await req.json().catch(() => null))
+  if (!parsed.success) return NextResponse.json({ error: "Invalid data" }, { status: 400 })
+  const { book, chapter } = parsed.data
 
   await db.chapterRead.upsert({
     where:  { userId_book_chapter: { userId: session.user.id, book, chapter } },
@@ -42,8 +49,9 @@ export async function DELETE(req: Request) {
   const session = await auth()
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
-  const { book, chapter } = await req.json()
-  if (!book || !chapter) return NextResponse.json({ error: "Invalid data" }, { status: 400 })
+  const parsed = chapterSchema.safeParse(await req.json().catch(() => null))
+  if (!parsed.success) return NextResponse.json({ error: "Invalid data" }, { status: 400 })
+  const { book, chapter } = parsed.data
 
   await db.chapterRead.deleteMany({
     where: { userId: session.user.id, book, chapter },

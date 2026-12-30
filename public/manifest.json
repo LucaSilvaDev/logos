@@ -1,15 +1,15 @@
 {
   "id": "/",
-  "name": "Selah — Pausa e Meditação Bíblica",
+  "name": "Selah, a Bíblia que vira a página",
   "short_name": "Selah",
-  "description": "Bíblia, devocionais e plano de leitura para o cristão reformado.",
+  "description": "Leia a Bíblia virando a página, grife, anote e siga um plano de leitura.",
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
   "display_override": ["standalone", "fullscreen"],
   "orientation": "portrait",
-  "background_color": "#121214",
-  "theme_color": "#121214",
+  "background_color": "#0c0a14",
+  "theme_color": "#0c0a14",
   "lang": "pt-BR",
   "dir": "ltr",
   "categories": ["books", "lifestyle", "education"],
@@ -42,17 +42,17 @@
   "screenshots": [
     {
       "src": "/screenshots/mobile-home.png",
-      "sizes": "390x844",
+      "sizes": "780x1688",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Início — Selah"
+      "label": "Início"
     },
     {
       "src": "/screenshots/mobile-biblia.png",
-      "sizes": "390x844",
+      "sizes": "780x1688",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Leitura Bíblica"
+      "label": "Leitura"
     }
   ],
   "prefer_related_applications": false

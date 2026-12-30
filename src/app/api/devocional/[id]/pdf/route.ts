@@ -3,8 +3,7 @@ import { renderToBuffer } from "@react-pdf/renderer"
 import React from "react"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
-import { format } from "date-fns"
-import { ptBR } from "date-fns/locale"
+import { longDay } from "@/lib/dates"
 import { SelahDocument } from "@/lib/pdf/SelahDocument"
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -19,11 +18,10 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (!devotional) return NextResponse.json({ error: "not_found" }, { status: 404 })
 
   const tags = devotional.tags ? devotional.tags.split(",").filter(Boolean) : []
-  const date = format(new Date(devotional.createdAt), "EEEE, d 'de' MMMM 'de' yyyy", { locale: ptBR })
+  const date = longDay(devotional.createdAt)
 
   const buffer = await renderToBuffer(
     React.createElement(SelahDocument, {
-      type:    "devocional",
       title:   devotional.title,
       content: devotional.content,
       meta: {

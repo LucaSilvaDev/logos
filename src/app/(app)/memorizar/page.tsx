@@ -4,7 +4,7 @@ import { redirect } from "next/navigation"
 import { BOOK_ID_NAMES } from "@/lib/reading-plan"
 import { MemorizarClient, type FlashCard } from "./MemorizarClient"
 
-export const metadata = { title: "Memorizar — Selah" }
+export const metadata = { title: "Memorizar, Selah" }
 
 export default async function MemorizarPage() {
   const session = await auth()
@@ -42,25 +42,13 @@ export default async function MemorizarPage() {
         if (!text) continue
         const bookName = BOOK_ID_NAMES[hl.book] ?? hl.book
         cards.push({
-          id:    `${hl.id}-${v}`,
-          ref:   `${bookName} ${hl.chapter}:${v}`,
+          id:   `${hl.id}-${v}`,
+          ref:  `${bookName} ${hl.chapter}:${v}`,
           text,
-          color: hl.color,
         })
       }
     }
   }
 
-  return (
-    <div className="max-w-2xl mx-auto px-6 py-10">
-      <div className="mb-8">
-        <h1 className="page-title">Memorizar</h1>
-        <p className="page-desc">
-          {cards.length} flashcard{cards.length !== 1 ? "s" : ""} a partir dos seus grifos
-        </p>
-      </div>
-
-      <MemorizarClient initialCards={cards} />
-    </div>
-  )
+  return <MemorizarClient verses={cards} />
 }

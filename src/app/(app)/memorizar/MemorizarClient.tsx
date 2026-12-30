@@ -1,31 +1,18 @@
 "use client"
 
-import { useState } from "react"
-import { cn } from "@/lib/utils"
-import { RefreshCw, ThumbsUp, RotateCcw, BookOpen, Shuffle, Loader2, ScrollText } from "lucide-react"
+import { useRef, useState } from "react"
+import Image from "next/image"
 import Link from "next/link"
-import { BOOK_ID_NAMES } from "@/lib/reading-plan"
+import { ArrowLeft } from "lucide-react"
+import { PageHeader } from "@/components/layout/PageHeader"
 import { WSC } from "@/lib/catechism"
+import { BOOK_ID_NAMES } from "@/lib/reading-plan"
+import { cn } from "@/lib/utils"
 
-const SESSION_KEY = "selah-memorizar-known"
+/** Frente e verso: a referência e o versículo, ou a pergunta e a resposta. */
+export interface FlashCard { id: string; ref: string; text: string }
 
-function loadKnown(): Set<string> {
-  try { return new Set(JSON.parse(sessionStorage.getItem(SESSION_KEY) ?? "[]")) }
-  catch { return new Set() }
-}
-
-function saveKnown(ids: Set<string>) {
-  try { sessionStorage.setItem(SESSION_KEY, JSON.stringify([...ids])) }
-  catch {}
-}
-
-export interface FlashCard {
-  id:    string
-  ref:   string
-  text:  string
-  color: string
-  type?: "verse" | "catechism"
-}
+interface Deck { name: string; cards: FlashCard[]; left: FlashCard[]; restart: () => void }
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr]
@@ -36,268 +23,157 @@ function shuffle<T>(arr: T[]): T[] {
   return a
 }
 
-const COLOR_BORDER: Record<string, string> = {
-  yellow: "rgba(201,166,84,0.35)",
-  green:  "rgba(90,158,114,0.35)",
-  blue:   "rgba(160,152,152,0.35)",
-  red:    "rgba(201,107,90,0.35)",
-}
+export function MemorizarClient({ verses }: { verses: FlashCard[] }) {
+  const [deck, setDeck] = useState<Deck | null>(null)
+  const [flipped, setFlipped] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState("")
 
-export function MemorizarClient({ initialCards }: { initialCards: FlashCard[] }) {
-  const [knownIds,      setKnownIds]      = useState<Set<string>>(loadKnown)
-  const [queue,         setQueue]         = useState<FlashCard[]>(() => {
-    const known = loadKnown()
-    return shuffle(initialCards.filter(c => !known.has(c.id)))
-  })
-  const [index,         setIndex]         = useState(0)
-  const [flipped,       setFlipped]       = useState(false)
-  const [knownCount,    setKnownCount]    = useState(() => loadKnown().size)
-  const [loadingRandom,   setLoadingRandom]   = useState(false)
-  const [randomMode,      setRandomMode]      = useState(false)
-  const [catechismMode,   setCatechismMode]   = useState(false)
-
-  const current = queue[index]
-
-  function nextCard() {
-    setIndex(i => (i + 1) % queue.length)
+  function start(name: string, cards: FlashCard[], restart: () => void) {
+    setDeck({ name, cards, left: shuffle(cards), restart })
     setFlipped(false)
   }
 
-  function markKnown() {
-    if (!randomMode) {
-      const newKnown = new Set(knownIds)
-      newKnown.add(current.id)
-      setKnownIds(newKnown)
-      saveKnown(newKnown)
-    }
-    const next = queue.filter((_, i) => i !== index)
-    setKnownCount(k => k + 1)
-    setQueue(next)
-    setIndex(i => (next.length === 0 ? 0 : i >= next.length ? 0 : i))
-    setFlipped(false)
-  }
-
-  function resetDeck() {
-    const empty = new Set<string>()
-    setKnownIds(empty)
-    saveKnown(empty)
-    setQueue(shuffle(initialCards))
-    setIndex(0)
-    setFlipped(false)
-    setKnownCount(0)
-    setRandomMode(false)
-    setCatechismMode(false)
-  }
-
-  function loadCatechism() {
-    const cards: FlashCard[] = shuffle(WSC.map(qa => ({
-      id:    `wsc-${qa.n}`,
-      ref:   `P.${qa.n} — ${qa.q}`,
-      text:  qa.a,
-      color: "yellow",
-      type:  "catechism" as const,
-    })))
-    setQueue(cards)
-    setIndex(0)
-    setFlipped(false)
-    setKnownCount(0)
-    setRandomMode(false)
-    setCatechismMode(true)
-  }
-
-  async function loadRandom() {
-    setLoadingRandom(true)
+  const startMine = () => start("Meus versículos grifados", verses, startMine)
+  const startCatechism = () => start("Breve Catecismo de Westminster", WSC.map(qa => ({ id: `wsc-${qa.n}`, ref: qa.q, text: qa.a })), startCatechism)
+  async function startRandom() {
+    setLoading(true)
+    setError("")
     try {
-      const res  = await fetch("/api/memorizar/random?limit=10")
-      const data = await res.json()
-      if (!Array.isArray(data) || data.length === 0) return
-      const cards: FlashCard[] = data.map((v: { book: string; chapter: number; verse: number; text: string }) => ({
-        id:    `rnd-${v.book}-${v.chapter}-${v.verse}`,
-        ref:   `${BOOK_ID_NAMES[v.book] ?? v.book} ${v.chapter}:${v.verse}`,
-        text:  v.text,
-        color: "yellow",
-      }))
-      setQueue(shuffle(cards))
-      setIndex(0)
-      setFlipped(false)
-      setKnownCount(0)
-      setRandomMode(true)
-    } finally {
-      setLoadingRandom(false)
-    }
+      const res = await fetch("/api/memorizar/random?limit=10")
+      const found: { book: string; chapter: number; verse: number; text: string }[] = res.ok ? await res.json() : []
+      if (found.length === 0) throw new Error()
+      start("Dez versículos ao acaso", found.map(v => {
+        const ref = `${BOOK_ID_NAMES[v.book] ?? v.book} ${v.chapter}:${v.verse}`
+        return { id: ref, ref, text: v.text }
+      }), startRandom)
+    } catch { setError("Os versículos não chegaram. Confira a conexão e tente de novo.") }
+    setLoading(false)
   }
 
-  if (initialCards.length === 0) {
+  /** Sabido sai do baralho; o que precisa de mais uma vez vai para o fim. */
+  function answer(knew: boolean) {
+    setDeck(d => d && { ...d, left: knew ? d.left.slice(1) : [...d.left.slice(1), d.left[0]] })
+    setFlipped(false)
+  }
+
+  if (!deck) {
     return (
-      <div className="flex flex-col items-center justify-center h-[60vh] gap-5 px-6">
-        <BookOpen className="w-8 h-8 text-[#3d3a55]" />
-        <p className="font-serif text-[#55524a] text-sm text-center max-w-xs leading-relaxed">
-          Nenhum versículo grifado encontrado. Leia capítulos na Bíblia e grife versículos para criar flashcards.
-        </p>
-        <Link href="/biblia" className="text-link">
-          Ir para a Bíblia →
-        </Link>
+      <div className="page">
+        <PageHeader of="/memorizar" title="Memorizar" description="Leia a referência, diga o versículo em voz alta e vire o cartão para conferir." />
+        <section aria-label="Baralhos">
+          <div className="tiles">
+            {verses.length > 0 ? (
+              <button type="button" className="scene min-h-90" onClick={startMine}>
+                <DeckFace photo="mar" name="Meus versículos grifados" note={verses.length === 1 ? "1 cartão" : `${verses.length} cartões`} />
+              </button>
+            ) : (
+              <Link href="/biblia" className="scene min-h-90">
+                <DeckFace photo="mar" name="Meus versículos grifados" note="Grife um versículo na Bíblia e ele vira cartão aqui." />
+              </Link>
+            )}
+            <button type="button" className="scene min-h-90" onClick={startCatechism}>
+              <DeckFace photo="jerusalem" name="Breve Catecismo de Westminster" note={`${WSC.length} cartões`} />
+            </button>
+            <button type="button" className="scene min-h-90" onClick={startRandom} disabled={loading}>
+              <DeckFace photo="deserto" name="Dez versículos ao acaso" note={loading ? "Buscando…" : "10 cartões"} />
+            </button>
+          </div>
+          {error && <p role="alert" className="mt-4 text-bad">{error}</p>}
+        </section>
       </div>
     )
   }
 
-  if (queue.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center h-[60vh] gap-4 px-6 text-center">
-        <p className="font-serif text-[22px]">Parabéns!</p>
-        <p className="text-[#8a8375] text-sm font-serif">
-          {knownCount} versículo{knownCount !== 1 ? "s" : ""} revisado{knownCount !== 1 ? "s" : ""}
-        </p>
-        <div className="flex flex-col gap-2 mt-2 w-full max-w-xs">
-          <button
-            onClick={loadRandom}
-            disabled={loadingRandom}
-            className="pill-action pill-action-fill justify-center disabled:opacity-50"
-          >
-            {loadingRandom
-              ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              : <Shuffle className="w-3.5 h-3.5" />
-            }
-            Versículos aleatórios
-          </button>
-          <button
-            onClick={loadCatechism}
-            className="pill-action justify-center"
-          >
-            <ScrollText className="w-3.5 h-3.5" />
-            Catecismo de Westminster
-          </button>
-          {!randomMode && !catechismMode && initialCards.length > 0 && (
-            <button
-              onClick={resetDeck}
-              className="flex items-center justify-center gap-2 text-[#55524a] hover:text-[#c9c0a8] text-sm font-sans transition-colors py-1.5"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              Reiniciar meus grifos
-            </button>
-          )}
-          {(randomMode || catechismMode) && (
-            <button
-              onClick={loadCatechism}
-              className="flex items-center justify-center gap-2 text-[#55524a] hover:text-[#c9c0a8] text-sm font-sans transition-colors py-1.5"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              Mais do catecismo
-            </button>
-          )}
-        </div>
-      </div>
-    )
-  }
-
-  const borderColor = COLOR_BORDER[current.color] ?? COLOR_BORDER.yellow
+  const card = deck.left[0]
+  const known = deck.cards.length - deck.left.length
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 py-10">
-
-      {/* Progress */}
-      <div className="flex items-center gap-3 mb-8 text-[#3d3a55] text-[11px] font-sans">
-        <span className="text-[#55524a]">{index + 1} / {queue.length}</span>
-        {randomMode && <span className="text-[#777b86]">· aleatórios</span>}
-        {catechismMode && <span className="text-[#777b86]">· catecismo</span>}
-        {knownCount > 0 && (
-          <span className="text-[#5a9e72]">· {knownCount} memorizados</span>
-        )}
-        <button
-          onClick={resetDeck}
-          title="Reiniciar com meus grifos"
-          className="ml-1 hover:text-[#8a8375] transition-colors"
-        >
-          <RefreshCw className="w-3 h-3" />
-        </button>
+    <div className="page page-narrow">
+      <div className="desk-bar">
+        <button type="button" onClick={() => setDeck(null)} className="btn btn-small"><ArrowLeft aria-hidden />Baralhos</button>
+        <span className="chip" aria-live="polite">{known} de {deck.cards.length} de cor</span>
       </div>
+      <div className="track mt-4!"><span style={{ transform: `scaleX(${known / deck.cards.length})` }} /></div>
 
-      {/* Flashcard */}
-      <div
-        className="relative w-full max-w-md cursor-pointer select-none"
-        style={{ perspective: "1200px", height: "300px" }}
-        onClick={() => setFlipped(f => !f)}
-      >
-        <div
-          className={cn(
-            "absolute inset-0 transition-transform duration-500",
-            "[transform-style:preserve-3d]",
-            flipped && "[transform:rotateY(180deg)]"
-          )}
-        >
-          {/* Front — reference / question */}
-          <div
-            className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl p-8 [backface-visibility:hidden]"
-            style={{
-              background: "rgba(255,255,255,0.03)",
-              border: `1px solid ${borderColor}`,
-              backdropFilter: "blur(24px)",
-              boxShadow: "0 8px 32px rgba(0,0,0,0.2)",
-            }}
-          >
-            {current.type === "catechism" ? (
-              <p className="font-serif text-[15px] text-center mb-4 leading-relaxed overflow-y-auto max-h-48">{current.ref}</p>
-            ) : (
-              <p className="font-serif text-[26px] text-center mb-4 leading-snug">{current.ref}</p>
-            )}
-            <p className="text-[10px] text-[#777b86] mt-4">Toque para revelar</p>
-          </div>
-
-          {/* Back — text */}
-          <div
-            className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl p-8 [backface-visibility:hidden] [transform:rotateY(180deg)]"
-            style={{
-              background: "rgba(255,255,255,0.03)",
-              border: `1px solid ${borderColor}`,
-              backdropFilter: "blur(24px)",
-              boxShadow: "0 8px 32px rgba(0,0,0,0.2)",
-            }}
-          >
-            <p className="font-serif text-[#c9c0a8] text-sm text-center leading-[1.9] italic overflow-y-auto max-h-48">
-              &ldquo;{current.text}&rdquo;
-            </p>
-            <p className="quote-cite mt-4">— {current.ref}</p>
+      {card ? (
+        <div className="mt-8!">
+          <h1 className="sr-only">{deck.name}</h1>
+          <Card key={`${card.id}-${deck.left.length}`} card={card} flipped={flipped} flip={() => setFlipped(f => !f)} answer={answer} />
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <button type="button" className="btn btn-big px-4!" disabled={!flipped} onClick={() => answer(false)}>Mais uma vez</button>
+            <button type="button" className="btn btn-main btn-big px-4!" disabled={!flipped} onClick={() => answer(true)}>Sei de cor</button>
           </div>
         </div>
-      </div>
-
-      {/* Actions */}
-      <div className={cn(
-        "flex items-center gap-4 mt-8 transition-all duration-300",
-        !flipped && "opacity-0 pointer-events-none translate-y-1"
-      )}>
-        <button
-          onClick={e => { e.stopPropagation(); nextCard() }}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-[13px] font-serif text-[#55524a] hover:text-[#c9c0a8] transition-all hover:bg-white/5 border border-transparent hover:border-white/8"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          Rever depois
-        </button>
-        <button
-          onClick={e => { e.stopPropagation(); markKnown() }}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-[13px] font-serif text-[#5a9e72] hover:text-[#6aae82] transition-all bg-[#5a9e7215] hover:bg-[#5a9e7225] border border-[#5a9e7230]"
-        >
-          <ThumbsUp className="w-3.5 h-3.5" />
-          Sei!
-        </button>
-      </div>
-
-      {/* Dot navigation (only when ≤ 20 cards) */}
-      {queue.length <= 20 && (
-        <div className="flex gap-1.5 mt-8">
-          {queue.map((_, i) => (
-            <div
-              key={i}
-              className={cn(
-                "rounded-full transition-all duration-300",
-                i === index
-                  ? "w-3 h-1.5 bg-[#17191c]"
-                  : "w-1.5 h-1.5 bg-[#ececec]"
-              )}
-            />
-          ))}
+      ) : (
+        <div>
+          <h1 className="page-title is-mid">Você passou por todos</h1>
+          <p className="page-desc">{deck.name}: {deck.cards.length === 1 ? "1 cartão" : `${deck.cards.length} cartões`} de cor.</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button type="button" className="btn btn-main" onClick={deck.restart} disabled={loading}>Fazer de novo</button>
+            <button type="button" className="btn" onClick={() => setDeck(null)}>Escolher outro baralho</button>
+          </div>
+          {error && <p role="alert" className="mt-4 text-bad">{error}</p>}
         </div>
       )}
     </div>
+  )
+}
+
+function DeckFace({ photo, name, note }: { photo: string; name: string; note: string }) {
+  return (
+    <>
+      <Image src={`/images/cenas/${photo}-c.webp`} alt="" fill sizes="(max-width: 819px) 92vw, 400px" className="object-cover" />
+      <span className="scene-title">{name}</span>
+      <span className="scene-text">{note}</span>
+    </>
+  )
+}
+
+/** Toque vira. Depois de virado, arrastar para a direita é "sei de cor"; para a esquerda, "mais uma vez". */
+function Card({ card, flipped, flip, answer }: { card: FlashCard; flipped: boolean; flip: () => void; answer: (knew: boolean) => void }) {
+  const ref = useRef<HTMLButtonElement>(null)
+  const held = useRef({ id: -1, x: 0, dx: 0, moved: false })
+
+  function place(dx: number, eased: boolean) {
+    const el = ref.current
+    if (!el) return
+    el.style.transition = eased ? "transform 0.45s var(--ease-out)" : "none"
+    el.style.transform = dx ? `translateX(${dx}px) rotate(${dx / 34}deg)` : ""
+  }
+
+  function release(e: React.PointerEvent) {
+    const h = held.current
+    if (h.id !== e.pointerId) return
+    h.id = -1
+    if (e.type === "pointerup" && Math.abs(h.dx) > 110) answer(h.dx > 0)
+    else place(0, true)
+  }
+
+  return (
+    <button
+      ref={ref} type="button" aria-pressed={flipped} className={cn("flash", flipped && "is-flipped")}
+      onClick={() => { if (!held.current.moved) flip() }}
+      onPointerDown={e => { held.current = { id: flipped ? e.pointerId : -1, x: e.clientX, dx: 0, moved: false } }}
+      onPointerMove={e => {
+        const h = held.current
+        if (h.id !== e.pointerId) return
+        h.dx = e.clientX - h.x
+        if (!h.moved && Math.abs(h.dx) < 6) return
+        if (!h.moved) e.currentTarget.setPointerCapture(e.pointerId)
+        h.moved = true
+        place(h.dx, false)
+      }}
+      onPointerUp={release} onPointerCancel={release}
+    >
+      <span className="flash-face flash-front" aria-hidden={flipped}>
+        <span className="section-title">{card.ref}</span>
+        <span>Toque para conferir</span>
+      </span>
+      <span className="flash-face flash-back" aria-hidden={!flipped}>
+        <span className="scripture">{card.text}</span>
+        <span className="meta">{card.ref}</span>
+      </span>
+    </button>
   )
 }

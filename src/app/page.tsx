@@ -1,5 +1,5 @@
-﻿import EditorialLanding from "@/components/landing/EditorialLanding"
+import { Landing } from "@/components/landing/Landing"
 
 export default function LandingPage() {
-  return <EditorialLanding />
+  return <Landing />
 }

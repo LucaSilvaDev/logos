@@ -17,6 +17,6 @@ export const proxy = auth
 // build-time), então a lista de extensões fica inline em vez de interpolada.
 export const config = {
   matcher: [
-    "/((?!api|_next/static|_next/image|.*\\.(?:png|jpg|jpeg|gif|svg|webp|avif|ico|css|js|mjs|json|xml|txt|woff|woff2|ttf|mp4|webm|map)$).*)",
+    "/((?!api|_next/static|_next/image|.*\\.(?:png|jpg|jpeg|gif|svg|webp|avif|ico|css|js|mjs|json|xml|txt|woff|woff2|ttf|mp4|webm|map|html)$).*)",
   ],
 }

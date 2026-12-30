@@ -1,9 +1,10 @@
-const SHELL_CACHE = "selah-shell-v1"
-const BIBLE_CACHE = "selah-bible-v5"
+const SHELL_CACHE = "selah-shell-v3"
+const BIBLE_CACHE = "selah-bible-v6"
 const KNOWN_CACHES = [SHELL_CACHE, BIBLE_CACHE]
 
 // App shell assets precached on install
 const SHELL_ASSETS = [
+  "/offline",
   "/manifest.json",
   "/icon-192.png",
   "/icon-512.png",
@@ -38,14 +39,15 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return
   if (url.origin !== self.location.origin) return
 
-  // Bible API: cache-first (text is immutable)
+  // Bible API: network-first. Parser/cache fixes must not be trapped
+  // behind a cache-first copy of a swallowed last verse.
   if (url.pathname === "/api/biblia" && url.searchParams.has("book")) {
-    e.respondWith(cacheFirst(e.request, BIBLE_CACHE))
+    e.respondWith(networkFirstBible(e.request, BIBLE_CACHE))
     return
   }
 
-  // Next.js static assets: cache-first, long-lived
-  if (url.pathname.startsWith("/_next/static/")) {
+  // Next.js static assets e fotos de fundo: cache-first, long-lived
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/images/cenas/")) {
     e.respondWith(cacheFirst(e.request, SHELL_CACHE))
     return
   }
@@ -61,6 +63,37 @@ self.addEventListener("fetch", (e) => {
 })
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
+
+async function networkFirstBible(request, cacheName) {
+  const cache = await caches.open(cacheName)
+  try {
+    const res = await fetch(request)
+    if (res.ok) {
+      const clone = res.clone()
+      try {
+        const data = await clone.json()
+        const dirty = Array.isArray(data?.verses) && data.verses.some(
+          (v) => typeof v?.text === "string" && (
+            v.text.length > 900 ||
+            /localStorage|Copyright|initAdSpot|Sociedade B|Bíblia Online/i.test(v.text)
+          )
+        )
+        if (dirty) await cache.delete(request)
+        else await cache.put(request, res.clone())
+      } catch {
+        await cache.put(request, res.clone())
+      }
+    }
+    return res
+  } catch {
+    const cached = await cache.match(request)
+    if (cached) return cached
+    return new Response(
+      JSON.stringify({ error: "OFFLINE", verses: [] }),
+      { status: 503, headers: { "Content-Type": "application/json" } }
+    )
+  }
+}
 
 async function cacheFirst(request, cacheName) {
   const cache = await caches.open(cacheName)
@@ -90,7 +123,7 @@ async function networkFirstNav(request) {
     const cached = await caches.match(request)
     if (cached) return cached
     const offline = await caches.match("/offline")
-    return offline ?? new Response("Offline — abra o Selah com conexão primeiro.", { status: 503 })
+    return offline ?? new Response("Sem internet. Abra o Selah uma vez com conexão para ler sem ela.", { status: 503 })
   }
 }
 
@@ -104,6 +137,8 @@ self.addEventListener("push", (e) => {
       body: data.body,
       icon: "/icon-192.png",
       badge: "/icon-192.png",
+      // A agenda pode chamar duas vezes: a segunda troca a primeira, não soma.
+      tag: "lembrete",
       vibrate: [100, 50, 100],
       data: { url: data.url },
     })

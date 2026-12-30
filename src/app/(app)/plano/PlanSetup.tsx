@@ -1,47 +1,47 @@
-﻿"use client"
+"use client"
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 
-interface Plan {
-  id: string
-  label: string
-  days: number
-  desc: string
-  [key: string]: unknown
-}
+interface Plan { id: string; label: string; days: number; desc: string }
 
-export default function PlanSetup({ plan }: { plan: Plan }) {
+export default function PlanSetup({ plans }: { plans: Plan[] }) {
   const router = useRouter()
-  const [loading, setLoading] = useState(false)
+  const [saving, setSaving] = useState<string | null>(null)
+  const [failed, setFailed] = useState(false)
 
-  async function selectPlan() {
-    setLoading(true)
+  async function choose(planType: string) {
+    setSaving(planType)
+    setFailed(false)
     try {
-      await fetch("/api/plano/selecionar", {
+      const res = await fetch("/api/plano/selecionar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planType: plan.id }),
+        body: JSON.stringify({ planType }),
       })
+      if (!res.ok) throw new Error()
       router.refresh()
-    } finally {
-      setLoading(false)
+    } catch {
+      setFailed(true)
+      setSaving(null)
     }
   }
 
   return (
-    <button
-      onClick={selectPlan}
-      disabled={loading}
-      className="mist-row w-full text-left group disabled:opacity-50"
-    >
-      <div>
-        <p className="text-[17px] text-[#17191c]">{plan.label}</p>
-        <p className="text-[14px] text-[#777b86] mt-0.5">{plan.desc}</p>
+    <div>
+      {failed && <p role="alert" className="mb-4 text-bad">O plano não foi salvo. Tente de novo.</p>}
+      <div className="tiles">
+        {plans.map(plan => (
+          <button key={plan.id} type="button" onClick={() => choose(plan.id)} disabled={!!saving} className="tile min-h-60">
+            <span className="flex items-baseline gap-2">
+              <span className="text-[4.6rem] font-semibold leading-none tracking-[-0.055em]">{plan.days}</span>
+              <span className="text-[1.1rem] text-soft">dias</span>
+            </span>
+            <span className="tile-title mt-auto pt-6">{plan.label}</span>
+            <span className="mt-1 text-soft">{saving === plan.id ? "Preparando…" : plan.desc}</span>
+          </button>
+        ))}
       </div>
-      <span className="text-[14px] text-[#979799] group-hover:text-[#17191c] transition-colors">
-        {loading ? "…" : "Selecionar →"}
-      </span>
-    </button>
+    </div>
   )
 }

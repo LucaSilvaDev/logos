@@ -75,14 +75,14 @@ const AT: Book[] = BOOKS.filter(b => b.testament === "AT").map(b => [b.name, b.c
 const NT: Book[] = BOOKS.filter(b => b.testament === "NT").map(b => [b.name, b.chapters])
 
 export const PLAN_CONFIG: Record<string, { label: string; days: number; books: Book[] }> = {
-  "1y":    { label: "Bíblia — 1 Ano",              days: 365, books: [...AT, ...NT] },
-  "6m":    { label: "Bíblia — 6 Meses",             days: 180, books: [...AT, ...NT] },
-  "nt-3m": { label: "Novo Testamento — 3 Meses",    days: 90,  books: NT },
-  "nt-1m": { label: "Novo Testamento — 1 Mês",      days: 30,  books: NT },
-  "ot-1y": { label: "Antigo Testamento — 1 Ano",    days: 365, books: AT },
-  "ot-6m": { label: "Antigo Testamento — 6 Meses",  days: 180, books: AT },
-  "salmos": { label: "Salmos — 1 Mês",              days: 30,  books: [["Salmos", 150]] },
-  "evang":  { label: "Evangelhos — 40 Dias",        days: 40,  books: [["Mateus",28],["Marcos",16],["Lucas",24],["João",21]] },
+  "1y":    { label: "Bíblia em 1 ano",              days: 365, books: [...AT, ...NT] },
+  "6m":    { label: "Bíblia em 6 meses",             days: 180, books: [...AT, ...NT] },
+  "nt-3m": { label: "Novo Testamento em 3 meses",    days: 90,  books: NT },
+  "nt-1m": { label: "Novo Testamento em 1 mês",      days: 30,  books: NT },
+  "ot-1y": { label: "Antigo Testamento em 1 ano",    days: 365, books: AT },
+  "ot-6m": { label: "Antigo Testamento em 6 meses",  days: 180, books: AT },
+  "salmos": { label: "Salmos em 1 mês",              days: 30,  books: [["Salmos", 150]] },
+  "evang":  { label: "Evangelhos em 40 dias",        days: 40,  books: [["Mateus",28],["Marcos",16],["Lucas",24],["João",21]] },
 }
 
 function chapterToRef(books: Book[], globalIdx: number): { book: string; ch: number } {
@@ -106,10 +106,9 @@ export function getPassage(planType: string, day: number): string {
   if (!config) return `Dia ${day}`
 
   const totalCh = config.books.reduce((s, [, n]) => s + n, 0)
-  const chPerDay = totalCh / config.days
-
-  const startIdx = Math.floor((day - 1) * chPerDay)
-  const endIdx   = Math.min(Math.ceil(day * chPerDay) - 1, totalCh - 1)
+  // Cada dia começa no capítulo seguinte ao último da véspera: nada se repete nem fica de fora.
+  const startIdx = Math.floor(((day - 1) * totalCh) / config.days)
+  const endIdx   = Math.min(Math.floor((day * totalCh) / config.days), totalCh) - 1
 
   const start = chapterToRef(config.books, startIdx)
   const end   = chapterToRef(config.books, endIdx)
@@ -118,5 +117,5 @@ export function getPassage(planType: string, day: number): string {
     if (start.ch === end.ch) return `${start.book} ${start.ch}`
     return `${start.book} ${start.ch}–${end.ch}`
   }
-  return `${start.book} ${start.ch} — ${end.book} ${end.ch}`
+  return `${start.book} ${start.ch} a ${end.book} ${end.ch}`
 }

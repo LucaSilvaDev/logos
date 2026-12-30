@@ -9,7 +9,14 @@ const createSchema = z.object({
   verseStart: z.number().int().min(1),
   verseEnd:   z.number().int().min(1),
   version:    z.string().min(2).max(10),
-  color:      z.enum(["yellow", "green", "blue", "red"]),
+  color:      z.enum(["yellow", "green", "blue", "red", "purple"]),
+})
+
+const deleteSchema = z.object({
+  book:    z.string().min(2).max(5),
+  chapter: z.number().int().min(1),
+  verse:   z.number().int().min(1),
+  version: z.string().min(2).max(10),
 })
 
 export async function GET(req: Request) {
@@ -21,11 +28,22 @@ export async function GET(req: Request) {
   const chapter = parseInt(searchParams.get("chapter") ?? "0")
   const version = searchParams.get("version") ?? ""
 
-  if (!book || !chapter || !version) return NextResponse.json([])
+  if (!book || !version) return NextResponse.json([])
+
+  // Sem capítulo: a cor do grifo mais novo de cada capítulo do livro.
+  if (!chapter) {
+    const inks = await db.highlight.findMany({
+      where: { userId: session.user.id, book, version },
+      orderBy: { createdAt: "desc" },
+      distinct: ["chapter"],
+      select: { chapter: true, color: true },
+    })
+    return NextResponse.json(inks)
+  }
 
   const highlights = await db.highlight.findMany({
     where: { userId: session.user.id, book, chapter, version },
-    select: { id: true, verseStart: true, verseEnd: true, color: true },
+    select: { verseStart: true, verseEnd: true, color: true },
   })
 
   return NextResponse.json(highlights)
@@ -37,7 +55,7 @@ export async function POST(req: Request) {
   const session = await auth()
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
-  const body = await req.json()
+  const body = await req.json().catch(() => null)
   const parsed = createSchema.safeParse(body)
   if (!parsed.success) return NextResponse.json({ error: "Invalid data" }, { status: 400 })
 
@@ -48,21 +66,15 @@ export async function POST(req: Request) {
 
   const { book, chapter, verseStart, verseEnd, version, color } = parsed.data
 
-  // Remove any overlapping highlight for the same verses
-  await db.highlight.deleteMany({
-    where: {
-      userId: session.user.id,
-      book,
-      chapter,
-      version,
-      verseStart: { lte: verseEnd },
-      verseEnd:   { gte: verseStart },
-    },
-  })
-
-  const highlight = await db.highlight.create({
-    data: { userId: session.user.id, book, chapter, verseStart, verseEnd, version, color },
-  })
+  // Troca o grifo que já cobre estes versículos; os dois passos valem juntos ou nenhum vale.
+  const [, highlight] = await db.$transaction([
+    db.highlight.deleteMany({
+      where: { userId: session.user.id, book, chapter, version, verseStart: { lte: verseEnd }, verseEnd: { gte: verseStart } },
+    }),
+    db.highlight.create({
+      data: { userId: session.user.id, book, chapter, verseStart, verseEnd, version, color },
+    }),
+  ])
 
   return NextResponse.json(highlight)
 }
@@ -71,10 +83,13 @@ export async function DELETE(req: Request) {
   const session = await auth()
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
-  const { id } = await req.json()
-  if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 })
+  const parsed = deleteSchema.safeParse(await req.json().catch(() => null))
+  if (!parsed.success) return NextResponse.json({ error: "Invalid data" }, { status: 400 })
 
-  await db.highlight.deleteMany({ where: { id, userId: session.user.id } })
+  const { verse, ...where } = parsed.data
+  await db.highlight.deleteMany({
+    where: { ...where, userId: session.user.id, verseStart: { lte: verse }, verseEnd: { gte: verse } },
+  })
 
   return NextResponse.json({ ok: true })
 }

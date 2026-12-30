@@ -40,19 +40,17 @@ const NOTE_RE = /\[\[([^\]]+)\]\]/g
 
 function processHtml(html: string): string {
   // Replace verse refs
-  let out = html.replace(VERSE_RE, (match, _at, book, chapter) => {
-    const bookId = BOOK_ABBR[book.toLowerCase()]
-    if (!bookId) return match
-    const pos = encodeURIComponent(JSON.stringify({ bookId, chapter: parseInt(chapter), version: "nvi" }))
-    return `<a href="/biblia" data-bible-pos="${pos}" class="bible-link">${book} ${chapter}:${match.split(":")[1]?.match(/\d+/)?.[0] ?? ""}</a>`
+  let out = html.replace(VERSE_RE, (match, _at, book, chapter, verse) => {
+    const id = BOOK_ABBR[book.toLowerCase()]
+    return id ? `<a href="/biblia?book=${id}&chapter=${chapter}&verse=${verse}">${match.slice(1)}</a>` : match
   })
 
   // Replace note links
   out = out.replace(NOTE_RE, (_m, title) => {
-    return `<a href="/estudo?q=${encodeURIComponent(title)}" class="note-link">[[${title}]]</a>`
+    return `<a href="/busca?q=${encodeURIComponent(title)}">${title}</a>`
   })
 
-  return DOMPurify.sanitize(out, { ADD_ATTR: ["data-bible-pos"] })
+  return DOMPurify.sanitize(out)
 }
 
 interface Props {
@@ -65,16 +63,11 @@ export function BiblicalContent({ html, className }: Props) {
   const processed = useMemo(() => processHtml(html), [html])
 
   function handleClick(e: React.MouseEvent<HTMLDivElement>) {
-    const target = e.target as HTMLElement
-    const link = target.closest("a[data-bible-pos]")
-    if (link) {
-      e.preventDefault()
-      const pos = link.getAttribute("data-bible-pos")
-      if (pos) {
-        try { localStorage.setItem("selah-bible-pos", decodeURIComponent(pos)) } catch { /* ignore */ }
-        router.push("/biblia")
-      }
-    }
+    const href = (e.target as HTMLElement).closest("a")?.getAttribute("href")
+    // Links do próprio Selah trocam de tela sem recarregar; os de fora seguem o caminho normal.
+    if (!href?.startsWith("/") || e.metaKey || e.ctrlKey) return
+    e.preventDefault()
+    router.push(href)
   }
 
   return (

@@ -3,8 +3,7 @@ import { renderToBuffer } from "@react-pdf/renderer"
 import React from "react"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
-import { format } from "date-fns"
-import { ptBR } from "date-fns/locale"
+import { longDay } from "@/lib/dates"
 import { BOOK_ID_NAMES } from "@/lib/reading-plan"
 import { SelahDocument } from "@/lib/pdf/SelahDocument"
 
@@ -29,12 +28,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 
   const bookName = BOOK_ID_NAMES[note.book] ?? note.book
   const ref = `${bookName}${note.chapter ? ` ${note.chapter}` : ""}${note.verse ? `:${note.verse}` : ""}`
-  const date = format(new Date(note.updatedAt), "d 'de' MMMM 'de' yyyy", { locale: ptBR })
+  const date = longDay(note.updatedAt)
   const tags = note.tags ? note.tags.split(",").filter(Boolean) : []
 
   const buffer = await renderToBuffer(
     React.createElement(SelahDocument, {
-      type:    "estudo",
       title:   note.title,
       content: note.content,
       meta: {

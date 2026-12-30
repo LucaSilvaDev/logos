@@ -35,6 +35,10 @@ export const authConfig: NextAuthConfig = {
         exactPublic.includes(nextUrl.pathname) ||
         prefixPublic.some((p) => nextUrl.pathname.startsWith(p))
 
+      // Guardada pelo service worker, com ou sem sessão.
+
+      if (nextUrl.pathname === "/offline") return true
+
       if (!isLoggedIn && !isPublic) return false
       if (isLoggedIn && isPublic) {
         return Response.redirect(new URL("/dashboard", nextUrl))

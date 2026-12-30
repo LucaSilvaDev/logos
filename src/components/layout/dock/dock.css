@@ -1,0 +1,151 @@
+/* ─── DOCK ───────────────────────────────────────────────────────────────────
+   Tudo sai de quatro medidas: a bolinha, a pílula, o vão e a folga da borda.
+   As camadas do vidro são irmãs, não aninhadas: um backdrop-filter dentro de
+   outro não enxerga a página. */
+
+@property --from { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --to   { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
+.dock {
+  --c: 46px;
+  --pill: 124px;
+  --gap: 6px;
+  --pad: 6px;
+  --step: calc(var(--c) + var(--gap));
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 30;
+  width: calc(var(--last) * var(--step) + var(--pill) + 2 * var(--pad));
+  height: calc(var(--c) + 2 * var(--pad));
+  border-radius: 99px;
+  box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.62), 0 3px 10px rgba(0, 0, 0, 0.22);
+  translate: -50% 0;
+  transition: translate 0.6s var(--ease-out), --acc 0.5s var(--ease-out);
+  animation: dockIn 0.7s var(--ease-out) backwards;
+}
+@keyframes dockIn { from { translate: -50% 170%; } }
+
+/* O vidro: fosco e escuro, com a cor do que passa por trás. */
+.dock > span { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.dock-glass, .more {
+  background: linear-gradient(rgba(44, 42, 54, 0.62), rgba(18, 16, 26, 0.76));
+  backdrop-filter: blur(12px) saturate(1.8);
+}
+/* A beirada quase não desfoca e clareia: é nela que o fundo aparece refletido. */
+.dock-edge {
+  --ring: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20344%2058%22%20preserveAspectRatio%3D%22none%22%3E%3Cfilter%20id%3D%22f%22%3E%3CfeGaussianBlur%20stdDeviation%3D%222.2%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22344%22%20height%3D%2258%22%20rx%3D%2229%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2215%22%20filter%3D%22url(%23f)%22%2F%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat;
+  backdrop-filter: blur(3px) saturate(1.15) brightness(1.38);
+  mask: var(--ring);
+}
+/* A luz de cima e o fio claro em volta. */
+.dock-shine {
+  background: linear-gradient(rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.02) 46%, transparent 70%, rgba(255, 255, 255, 0.05));
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.42), inset 0 -1px 0.5px rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+}
+
+/* A pílula é um recorte numa faixa colorida: cada ponta anda no seu tempo. */
+.dock > .dock-pill {
+  --from: calc(var(--at) * var(--step));
+  --to: calc((var(--last) - var(--at)) * var(--step));
+  inset: var(--pad);
+  border-radius: 0;
+  background: linear-gradient(color-mix(in srgb, var(--acc) 84%, #fff), var(--acc) 62%);
+  clip-path: inset(0 var(--to) 0 var(--from) round 23px);
+  transition: --from 0.62s cubic-bezier(0.3, 1.16, 0.42, 1), --to 0.4s cubic-bezier(0.3, 1.16, 0.42, 1);
+}
+.dock[data-dir="left"] > .dock-pill { transition-duration: 0.4s, 0.62s; }
+
+.dock-hit {
+  position: absolute;
+  top: var(--pad);
+  left: var(--pad);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: var(--c);
+  height: var(--c);
+  border-radius: 99px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.13);
+  transform: translateX(calc(var(--i) * var(--step) + var(--after) * (var(--pill) - var(--c))));
+  transition: transform 0.5s cubic-bezier(0.3, 1.16, 0.42, 1), background-color 0.25s ease;
+}
+/* Área de toque sem buraco entre uma bolinha e outra. */
+.dock-hit::before { content: ""; position: absolute; inset: calc(var(--pad) * -1) calc(var(--gap) / -2); }
+.dock-hit svg { flex: none; width: 20px; height: 20px; stroke-width: 1.8; fill: currentColor; fill-opacity: 0.24; }
+.dock-name { display: none; font-size: 15px; font-weight: 600; line-height: 1; letter-spacing: -0.01em; }
+.dock-hit[aria-current] { width: var(--pill); color: #17121f; background: none; }
+.dock-hit[aria-current] svg { animation: dockPop 0.45s var(--ease-out); }
+.dock-hit[aria-current] .dock-name { display: block; animation: dockName 0.45s var(--ease-out); }
+@keyframes dockPop { from { opacity: 0; transform: scale(0.6); } }
+@keyframes dockName { from { opacity: 0; transform: translateX(-10px); } }
+.dock-hit:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.dock-hit:active:not([aria-current]) { background: rgba(255, 255, 255, 0.28); }
+@media (hover: hover) and (pointer: fine) { .dock-hit:hover:not([aria-current]) { background: rgba(255, 255, 255, 0.25); } }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .dock-glass, .more { background: linear-gradient(#2b2640, #17121f); }
+}
+
+/* ─── Mais ───────────────────────────────────────────────────────────────── */
+.more-veil { position: fixed; inset: 0; z-index: 28; background: rgba(10, 8, 22, 0.5); animation: moreFade 0.3s ease; }
+@keyframes moreFade { from { opacity: 0; } }
+.more {
+  position: fixed;
+  left: 50%;
+  bottom: calc(88px + env(safe-area-inset-bottom));
+  z-index: 29;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  width: min(560px, 100vw - 20px);
+  max-height: calc(100dvh - 110px);
+  padding: 14px;
+  overflow-y: auto;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius);
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.34), 0 30px 70px -20px rgba(0, 0, 0, 0.75);
+  translate: -50% 0;
+  transform-origin: 82% 100%;
+  animation: moreRise 0.45s var(--ease-out);
+}
+@keyframes moreRise { from { opacity: 0; transform: translateY(34px) scale(0.94); } }
+.more-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 104px;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 15px;
+  font-weight: 550;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  transition: background-color 0.2s ease, transform 0.3s var(--ease-out);
+}
+.more-item svg { width: 25px; height: 25px; stroke-width: 1.7; color: var(--tint); }
+.more-item.is-wide { grid-column: span 2; }
+.more-item[aria-current] { color: #17121f; background: var(--tint); }
+.more-item[aria-current] svg { color: inherit; }
+.more-item:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .more-item:not([aria-current]):hover { background: rgba(255, 255, 255, 0.14); } }
+
+@media (max-width: 499px) {
+  .dock { bottom: calc(10px + env(safe-area-inset-bottom)); }
+  .more { bottom: calc(80px + env(safe-area-inset-bottom)); gap: 8px; padding: 10px; }
+  .more-item { min-height: 88px; padding: 13px 9px 13px 10px; gap: 12px; border-radius: 24px; font-size: min(13.5px, 3.35vw); letter-spacing: -0.02em; }
+}
+@media (max-width: 379px) {
+  .more { grid-template-columns: 1fr 1fr; }
+  .more .more-item { grid-column: auto; min-height: 74px; font-size: 14px; }
+}
+@media (max-width: 359px) { .dock { --c: 40px; --pill: 112px; --gap: 4px; } }
+/* Com o teclado do celular aberto, o dock sai da frente do texto. */
+@media (hover: none) {
+  body:has(:is(input:not([type="checkbox"], [type="radio"]), textarea, [contenteditable="true"]):focus) .dock { translate: -50% 220%; }
+}

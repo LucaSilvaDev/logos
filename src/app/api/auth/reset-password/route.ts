@@ -4,7 +4,8 @@ import bcrypt from "bcryptjs"
 import { z } from "zod"
 
 const schema = z.object({
-  email: z.string().email().toLowerCase(),
+  // Sem mudar maiúsculas: o link traz o e-mail como está no banco.
+  email: z.string().email().max(254),
   token: z.string().min(1).max(128),
   password: z.string().min(8).max(100).refine(
     (p) => Buffer.byteLength(p, "utf8") <= 72,
@@ -13,7 +14,7 @@ const schema = z.object({
 })
 
 export async function POST(req: Request) {
-  const parsed = schema.safeParse(await req.json())
+  const parsed = schema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: "Dados inválidos" }, { status: 400 })
 
   const { email, token, password } = parsed.data

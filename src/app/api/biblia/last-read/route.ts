@@ -17,14 +17,14 @@ export async function GET() {
 const schema = z.object({
   bookId:  z.string().min(2).max(10),
   chapter: z.number().int().min(1).max(150),
-  version: z.enum(["nvi", "naa", "nvt"]),
+  version: z.enum(["nvi", "naa", "nvt", "a21"]),
 })
 
 export async function POST(req: Request) {
   const session = await auth()
   if (!session?.user?.id) return NextResponse.json({ error: "unauthorized" }, { status: 401 })
 
-  const body = await req.json()
+  const body = await req.json().catch(() => null)
   const parsed = schema.safeParse(body)
   if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400 })
 

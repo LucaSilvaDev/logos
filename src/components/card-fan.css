@@ -1,0 +1,49 @@
+/* ─── LEQUE DE CARTAS ────────────────────────────────────────────────────────
+   Quem usa define --cw, a largura da carta. CardFan.tsx escreve em cada carta
+   a posição, --near (1 na frente) e --right (1 quando está à direita). */
+
+@property --open { syntax: "<number>"; inherits: true; initial-value: 1; }
+
+.fan {
+  --ratio: 1.6;
+  --spread: 1;
+  --inner: calc(var(--cw) - 44px);
+  position: relative;
+  /* A ordem das cartas vale só dentro do leque: sem isto elas cobrem o dock. */
+  isolation: isolate;
+  flex: none;
+  width: var(--cw);
+  height: calc(var(--cw) * var(--ratio));
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  animation: fanOpen 1s 0.1s var(--ease-out) backwards;
+}
+@keyframes fanOpen { from { --open: 0; } }
+.fan.is-held { cursor: grabbing; }
+.fan.is-held * { pointer-events: none; }
+.fan-slot { position: absolute; inset: 0; will-change: transform; }
+
+.fan-card { width: 100%; height: 100%; min-height: 0; padding: 20px 22px; box-shadow: 0 34px 60px -22px rgba(0, 0, 0, 0.75); -webkit-user-drag: none; }
+/* Só a beirada das cartas de trás aparece: o que está escrito vai para o lado de fora. */
+.fan-card > span { width: max-content; max-width: var(--inner); translate: calc((var(--inner) - 100%) * var(--right)) 0; }
+.fan-card .bead { position: absolute; top: 20px; left: 22px; width: 60px; height: 60px; }
+.fan-title {
+  font-size: calc(var(--cw) * 0.141);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  transform-origin: calc(100% * var(--right)) 100%;
+  scale: calc(0.57 + 0.43 * var(--near));
+}
+.fan-text { margin-top: 4px; font-size: 16px; line-height: 1.35; white-space: nowrap; color: rgba(255, 255, 255, 0.92); }
+
+@media (max-width: 819px) {
+  .fan { --spread: 0.8; }
+  .fan-card { padding: 16px 18px; border-radius: 30px; }
+  .fan { --inner: calc(var(--cw) - 36px); }
+  .fan-card .bead { top: 16px; left: 18px; width: 52px; height: 52px; }
+  .fan-title, .fan-text { opacity: var(--near); }
+}

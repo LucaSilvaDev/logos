@@ -1,32 +1,38 @@
-﻿"use client"
+"use client"
 
-import type { Editor } from "@tiptap/core"
-import { Bold, Italic, Quote, List, ListOrdered, Highlighter } from "lucide-react"
+import { useEditorState, type Editor } from "@tiptap/react"
+import { Bold, Highlighter, Italic, List, ListOrdered, Quote } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const ACTIONS = [
-  { key: "bold",        icon: Bold,         run: (e: Editor) => e.chain().focus().toggleBold().run() },
-  { key: "italic",      icon: Italic,        run: (e: Editor) => e.chain().focus().toggleItalic().run() },
-  { key: "blockquote",  icon: Quote,         run: (e: Editor) => e.chain().focus().toggleBlockquote().run() },
-  { key: "bulletList",  icon: List,          run: (e: Editor) => e.chain().focus().toggleBulletList().run() },
-  { key: "orderedList", icon: ListOrdered,   run: (e: Editor) => e.chain().focus().toggleOrderedList().run() },
-  { key: "highlight",   icon: Highlighter,   run: (e: Editor) => e.chain().focus().toggleHighlight().run() },
-] as const
+  { key: "bold",        label: "Negrito",        icon: Bold,        run: (e: Editor) => e.chain().focus().toggleBold().run() },
+  { key: "italic",      label: "Itálico",        icon: Italic,      run: (e: Editor) => e.chain().focus().toggleItalic().run() },
+  { key: "blockquote",  label: "Citação",        icon: Quote,       run: (e: Editor) => e.chain().focus().toggleBlockquote().run() },
+  { key: "bulletList",  label: "Lista",          icon: List,        run: (e: Editor) => e.chain().focus().toggleBulletList().run() },
+  { key: "orderedList", label: "Lista numerada", icon: ListOrdered, run: (e: Editor) => e.chain().focus().toggleOrderedList().run() },
+  { key: "highlight",   label: "Grifar",         icon: Highlighter, run: (e: Editor) => e.chain().focus().toggleHighlight().run() },
+]
 
 export function EditorToolbar({ editor }: { editor: Editor | null }) {
-  if (!editor) return null
+  const active = useEditorState({
+    editor,
+    selector: ({ editor }) => ACTIONS.filter(a => editor?.isActive(a.key)).map(a => a.key).join(),
+  }) ?? ""
+
   return (
-    <div className="flex items-center gap-0.5 px-3 py-2 border-b border-[#ececec] flex-wrap">
-      {ACTIONS.map(({ key, icon: Icon, run }) => (
-        <button key={key} type="button" onClick={() => run(editor)}
-          className={cn("p-1.5 rounded-lg transition-colors",
-            editor.isActive(key)
-              ? "bg-[#f2f2f3] text-[#17191c]"
-              : "text-[#777b86] hover:text-[#17191c] hover:bg-[#f2f2f3]"
-          )}>
-          <Icon className="w-3.5 h-3.5" />
-        </button>
-      ))}
+    <div role="toolbar" aria-label="Formatação" className="flex flex-wrap gap-1 border-b border-edge px-3 py-2.5 sm:px-6">
+      {ACTIONS.map(({ key, label, icon: Icon, run }) => {
+        const on = active.split(",").includes(key)
+        return (
+          <button
+            key={key} type="button" title={label} aria-label={label} aria-pressed={on} disabled={!editor}
+            onClick={() => editor && run(editor)}
+            className={cn("grid h-11 w-11 place-items-center rounded-full", on ? "bg-field text-strong" : "text-soft hover:text-strong")}
+          >
+            <Icon className="h-5 w-5" aria-hidden />
+          </button>
+        )
+      })}
     </div>
   )
 }

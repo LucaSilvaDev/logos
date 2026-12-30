@@ -8,7 +8,7 @@ export async function GET(req: Request) {
 
   const { searchParams } = new URL(req.url)
   const version = searchParams.get("version") ?? "nvi"
-  const limit   = Math.min(parseInt(searchParams.get("limit") ?? "10"), 20)
+  const limit   = Math.min(Math.max(Number(searchParams.get("limit")) || 10, 1), 20)
 
   const total = await db.bibleVerse.count({ where: { version } })
   if (total === 0) return NextResponse.json([])

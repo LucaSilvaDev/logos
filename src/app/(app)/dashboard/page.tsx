@@ -1,77 +1,58 @@
-﻿import { auth } from "@/lib/auth"
-import { db } from "@/lib/db"
-import { getDailyVerse } from "@/lib/daily-verse"
 import Link from "next/link"
-import { ContinueReading } from "@/components/ContinueReading"
-import { format } from "date-fns"
-import { ptBR } from "date-fns/locale"
+import { auth } from "@/lib/auth"
+import { bibleHref } from "@/lib/bible-ref"
+import { getDailyVerse } from "@/lib/daily-verse"
+import { greeting, nearDay } from "@/lib/dates"
+import { db } from "@/lib/db"
+import { getPassage, PLAN_CONFIG } from "@/lib/reading-plan"
+import { HomeStage } from "./HomeStage"
+import "./home.css"
+
+const many = (n: number, one: string, more: string) => `${n} ${n === 1 ? one : more}`
 
 export default async function DashboardPage() {
   const session = await auth()
   const userId = session!.user!.id!
+  const firstName = session?.user?.name?.trim().split(" ")[0]
   const verse = getDailyVerse()
-  const firstName = session?.user?.name?.split(" ")[0] ?? ""
 
-  const recentDevotionals = await db.devotional.findMany({
-    where: { userId },
-    orderBy: { createdAt: "desc" },
-    take: 3,
-    select: { id: true, title: true, bibleRef: true, createdAt: true },
-  })
+  const [saved, profile, daysDone, lastPage, open, answered, notes, highlights] = await Promise.all([
+    db.lastReadPosition.findUnique({ where: { userId }, select: { bookId: true, chapter: true, version: true } }),
+    db.userProfile.findUnique({ where: { userId }, select: { readingPlanType: true } }),
+    db.readingPlanProgress.count({ where: { userId } }),
+    db.devotional.findFirst({ where: { userId }, orderBy: { createdAt: "desc" }, select: { createdAt: true } }),
+    db.prayer.count({ where: { userId, answered: false } }),
+    db.prayer.count({ where: { userId, answered: true } }),
+    db.studyNote.count({ where: { userId } }),
+    db.highlight.count({ where: { userId } }),
+  ])
+  const plan = profile?.readingPlanType ? PLAN_CONFIG[profile.readingPlanType] : null
+  const day = Math.min(daysDone + 1, plan?.days ?? 1)
 
   return (
-    <div className="site-home">
-      <header className="site-home-intro">
-        <p className="page-desc">
-          {format(new Date(), "EEEE, d 'de' MMMM", { locale: ptBR })}
-        </p>
-        <h1 className="home-title">
-          {firstName ? `${firstName}, a leitura continua.` : "A leitura continua."}
-        </h1>
-      </header>
+    <div className="home">
+      <HomeStage
+        greeting={firstName ? `${greeting()}, ${firstName}` : greeting()}
+        saved={saved}
+        notes={{
+          devocional: lastPage ? nearDay(lastPage.createdAt) : "Escreva hoje",
+          estudar: notes ? many(notes, "nota", "notas") : "Livro a livro",
+          oracoes: open ? many(open, "pedido", "pedidos") : answered ? many(answered, "resposta", "respostas") : "Só você vê",
+          memorizar: highlights ? many(highlights, "versículo", "versículos") : "Sem olhar",
+        }}
+      />
 
-      <ContinueReading />
-
-      <section className="site-home-verse">
-        <p className="site-kicker">Palavra de hoje</p>
-        <Link href="/biblia" className="site-verse">
-          <blockquote>
-            {verse.text}
-          </blockquote>
-          <p>{verse.ref}</p>
+      <div className="home-below">
+        <Link href={bibleHref(verse.ref) ?? "/biblia"} className="home-word">
+          <blockquote data-long={verse.text.length > 110}>{verse.text}</blockquote>
+          <p className="meta">{verse.ref}, a palavra de hoje</p>
         </Link>
-      </section>
-
-      {recentDevotionals.length > 0 && (
-        <section>
-          <div className="flex items-baseline justify-between mb-4">
-            <h2 className="section-title">Seus escritos</h2>
-            <Link href="/devocional" className="text-link">Todos →</Link>
-          </div>
-          <div className="grid gap-1">
-            {recentDevotionals.map((d) => (
-              <Link key={d.id} href={`/devocional/${d.id}`} className="mist-row">
-                <div>
-                  <p className="text-[17px]">{d.title}</p>
-                  {d.bibleRef && (
-                    <p className="font-serif italic text-[15px] text-[#777b86] mt-0.5">{d.bibleRef}</p>
-                  )}
-                </div>
-                <span className="text-[14px] text-[#979799] shrink-0">
-                  {format(new Date(d.createdAt), "d MMM", { locale: ptBR })}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <nav className="site-home-links" aria-label="Outras páginas">
-        <Link href="/devocional">Devocional</Link>
-        <Link href="/estudo">Estudo</Link>
-        <Link href="/plano">Plano de leitura</Link>
-        <Link href="/progresso">O que já li</Link>
-      </nav>
+        <Link href="/plano" className="home-plan">
+          <p className="home-plan-today">{plan ? getPassage(profile!.readingPlanType!, day) : "Escolher um plano"}</p>
+          <p className="meta">{plan ? `Dia ${day} de ${plan.days}` : "Um trecho por dia"}</p>
+          {plan && <div className="track track-big"><span style={{ transform: `scaleX(${Math.max(0.05, Math.min(1, daysDone / plan.days))})` }} /></div>}
+        </Link>
+      </div>
     </div>
   )
 }

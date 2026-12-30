@@ -1,89 +1,54 @@
-﻿import { auth } from "@/lib/auth"
-import { db } from "@/lib/db"
 import Link from "next/link"
-import { ArrowLeft, Plus, FileText, BookOpen } from "lucide-react"
-import { format } from "date-fns"
-import { ptBR } from "date-fns/locale"
+import { notFound } from "next/navigation"
+import { ArrowLeft } from "lucide-react"
+import { BigTitle } from "@/components/layout/PageHeader"
+import { auth } from "@/lib/auth"
+import { shortDay } from "@/lib/dates"
+import { db } from "@/lib/db"
 import { BOOK_ID_NAMES } from "@/lib/reading-plan"
+import { BOOK_DESC, NOTE_TYPES, noteRef } from "@/lib/study-notes"
 import { QuickNotePanel } from "./QuickNotePanel"
-
-const NOTE_TYPE_LABELS: Record<string, string> = {
-  exegesis:    "Exegese",
-  theology:    "Teologia",
-  application: "Aplicação",
-  word_study:  "Palavra",
-  cross_ref:   "Ref. Cruzada",
-}
 
 export default async function EstudoLivroPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
+  const name = BOOK_ID_NAMES[id]
+  if (!name) notFound()
   const session = await auth()
-  const userId = session!.user!.id!
-
-  const bookName = BOOK_ID_NAMES[id] ?? id
-
   const notes = await db.studyNote.findMany({
-    where: { userId, book: bookName },
-    orderBy: { updatedAt: "desc" },
+    where: { userId: session!.user!.id!, book: name },
+    orderBy: [{ chapter: "asc" }, { verse: "asc" }, { updatedAt: "desc" }],
+    select: { id: true, title: true, book: true, chapter: true, verse: true, type: true, updatedAt: true },
   })
 
   return (
-    <div className="max-w-2xl mx-auto px-2 py-8 space-y-6">
-
-      <div className="flex items-center justify-between">
-        <Link href="/estudo"
-          className="flex items-center gap-1.5 text-[#55524a] hover:text-[#8a8375] text-sm transition-colors font-serif">
-          <ArrowLeft className="w-4 h-4" /> Estudo
-        </Link>
-        <div className="flex items-center gap-4">
-          <QuickNotePanel bookName={bookName} />
-          <Link href={`/estudo/nova?book=${encodeURIComponent(bookName)}`}
-            className="text-link">
-            <Plus className="w-4 h-4" /> Nota completa
-          </Link>
-        </div>
+    <div className="page">
+      <div className="desk-bar">
+        <Link href="/estudo" className="btn btn-small"><ArrowLeft aria-hidden />Estudar</Link>
+        <Link href={`/biblia?book=${id}&chapter=1`} className="btn btn-main btn-small">Ler {name}</Link>
       </div>
+      <header>
+        <BigTitle>{name}</BigTitle>
+        <p className="page-desc">{BOOK_DESC[id]}</p>
+      </header>
 
-      <div>
-        <div className="flex items-center gap-2 mb-1">
-          <BookOpen className="w-4 h-4 text-[#3d3a55]" />
-          <h1 className="font-serif text-2xl text-[#e2d9c5] font-normal">{bookName}</h1>
-        </div>
-        <p className="text-[#55524a] text-xs">{notes.length} nota{notes.length !== 1 ? "s" : ""}</p>
-      </div>
+      <QuickNotePanel bookName={name} />
 
-      <div className="h-px bg-[#2e2b42]" />
-
-      {notes.length === 0 ? (
-        <div className="text-center py-12">
-          <FileText className="w-5 h-5 text-[#2e2b42] mx-auto mb-3" />
-          <p className="font-serif text-[#55524a]">Nenhuma nota para {bookName}</p>
-          <p className="text-[#3d3a55] text-xs mt-1 mb-4">Use "Nota rápida" acima para anotar pontos importantes</p>
-        </div>
-      ) : (
-        <div className="space-y-2">
-          {notes.map((n: { id: string; title: string; chapter: number | null; verse: number | null; type: string; updatedAt: Date }) => (
-            <Link key={n.id} href={`/estudo/${n.id}`}
-              className="card-soft flex items-center gap-3 px-4 py-3 group">
-              <FileText className="w-3.5 h-3.5 text-[#3d3a55] flex-shrink-0" />
-              <div className="flex-1 min-w-0">
-                <p className="font-serif text-[#c9c0a8] text-sm group-hover:text-[#e2d9c5] transition-colors">{n.title}</p>
-                {(n.chapter || n.verse) && (
-                  <p className="text-[#55524a] text-xs font-serif italic">
-                    {bookName}{n.chapter ? ` ${n.chapter}` : ""}{n.verse ? `:${n.verse}` : ""}
-                  </p>
-                )}
-              </div>
-              <span className="text-[10px] text-[#3d3a55] flex-shrink-0">
-                {NOTE_TYPE_LABELS[n.type] ?? n.type}
-              </span>
-              <span className="text-[10px] text-[#3d3a55] flex-shrink-0">
-                {format(new Date(n.updatedAt), "d MMM", { locale: ptBR })}
-              </span>
-            </Link>
-          ))}
-        </div>
-      )}
+      <section>
+        <h2 className="section-title mb-4">Notas</h2>
+        {notes.length === 0 ? (
+          <p className="page-desc mt-0!">Nenhuma nota em {name} ainda.</p>
+        ) : (
+          <div className="tiles">
+            {notes.map(n => (
+              <Link key={n.id} href={`/estudo/${n.id}`} className="tile min-h-44">
+                <h3 className="tile-title line-clamp-3">{n.title}</h3>
+                <p className="mt-auto pt-5 font-semibold">{noteRef(n)}</p>
+                <p className="meta flex justify-between gap-4"><span>{NOTE_TYPES[n.type] ?? n.type}</span><span>{shortDay(n.updatedAt)}</span></p>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   )
 }

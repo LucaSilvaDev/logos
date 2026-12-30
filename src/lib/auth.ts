@@ -5,9 +5,10 @@ import bcrypt from "bcryptjs"
 import { z } from "zod"
 import { db } from "@/lib/db"
 import { authConfig } from "@/lib/auth.config"
+import { findUserByEmail } from "@/lib/find-user"
 
 const credentialsSchema = z.object({
-  email: z.string().email().toLowerCase(),
+  email: z.string().email().max(254),
   password: z.string().min(8),
 })
 
@@ -33,9 +34,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const parsed = credentialsSchema.safeParse(credentials)
         if (!parsed.success) return null
 
-        const user = await db.user.findUnique({
-          where: { email: parsed.data.email },
-        })
+        const user = await findUserByEmail(parsed.data.email)
 
         // Always run bcrypt.compare to equalize timing — if the user does not
         // exist we compare against a fixed dummy hash so the response time is

@@ -1,39 +1,42 @@
-import { BookOpen } from "lucide-react"
+import Link from "next/link"
+import { PageHeader } from "@/components/layout/PageHeader"
+import { Reel } from "@/components/Reel"
+import { bibleHref } from "@/lib/bible-ref"
 import { WSC } from "@/lib/catechism"
 
 const TULIP = [
   {
     letter: "T",
     title: "Depravação Total",
-    latin: "Totus Depravatio",
-    desc: "O pecado afeta cada aspecto do ser humano — intelecto, vontade, emoções. O homem não busca a Deus por si mesmo; é espiritualmente morto.",
+    english: "Total depravity",
+    desc: "O pecado afeta cada aspecto do ser humano, intelecto, vontade, emoções. O homem não busca a Deus por si mesmo; é espiritualmente morto.",
     refs: ["Gênesis 6:5", "Jeremias 17:9", "Romanos 3:10–18", "Efésios 2:1–3"],
   },
   {
     letter: "U",
     title: "Eleição Incondicional",
-    latin: "Electio Incondicionalis",
+    english: "Unconditional election",
     desc: "Deus escolhe Seu povo não com base em fé ou obras previstas, mas somente por Sua boa vontade e misericórdia soberana antes da fundação do mundo.",
     refs: ["Efésios 1:4–5", "Romanos 9:11–16", "João 15:16", "2 Timóteo 1:9"],
   },
   {
     letter: "L",
     title: "Expiação Particular",
-    latin: "Expiatio Limitata",
+    english: "Limited atonement",
     desc: "Cristo morreu intencionalmente para salvar com certeza Seus eleitos. Seu sangue realmente expía e garante a salvação de todos pelos quais foi derramado.",
     refs: ["João 10:11,15", "Efésios 5:25", "Isaías 53:8", "João 17:9"],
   },
   {
     letter: "I",
     title: "Graça Irresistível",
-    latin: "Gratia Irresistibilis",
+    english: "Irresistible grace",
     desc: "O Espírito Santo opera eficazmente no coração dos eleitos, vencendo sua resistência e inclinando a vontade para que venham a Cristo de bom grado.",
     refs: ["João 6:37,44", "Filipenses 2:13", "Ezequiel 36:26–27", "Atos 13:48"],
   },
   {
     letter: "P",
     title: "Perseverança dos Santos",
-    latin: "Perseverantia Sanctorum",
+    english: "Perseverance of the saints",
     desc: "Os verdadeiramente regenerados são guardados por Deus e perseveram na fé até o fim. Não pela força humana, mas pelo poder de Deus que os sustenta.",
     refs: ["João 10:28–29", "Filipenses 1:6", "Romanos 8:38–39", "1 Pedro 1:5"],
   },
@@ -57,10 +60,9 @@ const QUOTES = [
   { author: "Jonathan Edwards",text: "A resolução de não fazer coisa alguma por motivo de timidez, mas somente para a glória de Deus é o grande princípio do qual todos os outros devem fluir.", source: "Resoluções" },
   { author: "John Owen",       text: "Mortifiquem o pecado ou ele os matará.", source: "Da Mortificação do Pecado" },
   { author: "R.C. Sproul",     text: "Deus não está tentando fazer o melhor de uma situação difícil. Deus é o Senhor soberano da história.", source: "A Santidade de Deus" },
-  { author: "Spurgeon",        text: "Há mais misericórdia em Cristo do que pecado em mim.", source: "Sermões" },
+  { author: "Richard Sibbes",  text: "Há mais misericórdia em Cristo do que pecado em nós.", source: "O Caniço Ferido" },
   { author: "John Piper",      text: "Deus é mais glorificado em nós quando somos mais satisfeitos Nele.", source: "Desiring God" },
   { author: "Thomas Watson",   text: "O pecado é o inferno em miniatura.", source: "A Body of Divinity" },
-  { author: "J.I. Packer",     text: "A humildade não é pensar menos de si mesmo, mas pensar em si mesmo com menos frequência.", source: "Knowing God" },
 ]
 
 const SOLAS = [
@@ -104,150 +106,113 @@ const CREDO_NICENO = [
   "Amém.",
 ]
 
+
+const SECTIONS = [
+  { id: "credos",      label: "Credos" },
+  { id: "tulip",       label: "TULIP" },
+  { id: "solas",       label: "Cinco solas" },
+  { id: "westminster", label: "Confissão" },
+  { id: "catecismo",   label: "Catecismo" },
+  { id: "citacoes",    label: "Citações" },
+]
+
+function Creed({ title, origin, lines }: { title: string; origin: string; lines: string[] }) {
+  return (
+    <article className="sheet">
+      <h3 className="section-title">{title}</h3>
+      <p className="meta mt-1.5">{origin}</p>
+      <div className="mt-6 space-y-2.5 text-[17px] leading-[1.55]">
+        {lines.map(line => <p key={line}>{line}</p>)}
+      </div>
+    </article>
+  )
+}
+
 export default function BibliotecaPage() {
   return (
-    <div className="max-w-3xl mx-auto px-2 py-8 space-y-12">
-
+    <div className="page">
       <div>
-        <h1 className="page-title">Biblioteca</h1>
-        <p className="page-desc">Credo · TULIP · Westminster · Catecismo · Citações</p>
+        <PageHeader of="/biblioteca" title="Biblioteca" description="O que a igreja confessou, para ler ao lado da Bíblia." />
+        <nav aria-label="Nesta página" className="mt-7 flex flex-wrap gap-2">
+          {SECTIONS.map(x => <a key={x.id} href={`#${x.id}`} className="chip">{x.label}</a>)}
+        </nav>
       </div>
 
-      <div className="hairline" />
+      <section id="credos" aria-label="Credos" className="grid scroll-mt-6 items-start gap-3.5 lg:grid-cols-2">
+        <Creed title="Credo Apostólico" origin="A partir do século II" lines={CREDO_APOSTOLICO} />
+        <Creed title="Credo Niceno-Constantinopolitano" origin="Concílio de Constantinopla, 381" lines={CREDO_NICENO} />
+      </section>
 
-      <section className="space-y-8">
-        <h2 className="section-title">Os credos da Igreja</h2>
-
-        <div className="quote-card">
-          <h3 className="font-serif text-[20px] mb-1">Credo Apostólico</h3>
-          <p className="quote-cite mb-4">Século II · Universal</p>
-          <div className="space-y-2">
-            {CREDO_APOSTOLICO.map((line, i) => (
-              <p key={i} className={`font-serif leading-relaxed ${
-                line === "Amém."
-                  ? "text-[16px] mt-4"
-                  : "text-[15px] text-[#777b86]"
-              }`}>
-                {line}
+      <section id="tulip" className="scroll-mt-6">
+        <Reel title="TULIP">
+          {TULIP.map(point => (
+            <li key={point.letter} className="tile">
+              <p className="text-[7rem] font-semibold leading-[0.86] tracking-[-0.06em]" aria-hidden>{point.letter}</p>
+              <h3 className="tile-title mt-5">{point.title}</h3>
+              <p className="meta mt-1" lang="en">{point.english}</p>
+              <p className="mt-3 text-soft">{point.desc}</p>
+              <p className="mt-auto flex flex-wrap gap-x-5 gap-y-2 pt-5">
+                {point.refs.map(ref => <Link key={ref} href={bibleHref(ref) ?? "/biblia"} className="link">{ref}</Link>)}
               </p>
-            ))}
-          </div>
-        </div>
-
-        <div className="quote-card">
-          <h3 className="font-serif text-[20px] mb-1">Credo Niceno-Constantinopolitano</h3>
-          <p className="quote-cite mb-4">381 d.C. · Concílio de Constantinopla</p>
-          <div className="space-y-2">
-            {CREDO_NICENO.map((line, i) => (
-              <p key={i} className={`font-serif leading-relaxed ${
-                line === "Amém."
-                  ? "text-[16px] mt-4"
-                  : "text-[15px] text-[#777b86]"
-              }`}>
-                {line}
-              </p>
-            ))}
-          </div>
-        </div>
+            </li>
+          ))}
+        </Reel>
       </section>
 
-      <section className="space-y-6">
-        <div>
-          <h2 className="section-title">TULIP</h2>
-          <p className="page-desc">Os cinco pontos do calvinismo</p>
-        </div>
-
-        <div className="space-y-3">
-          {TULIP.map((point) => (
-            <div key={point.letter} className="quote-card flex gap-6">
-              <div className="font-serif text-4xl opacity-20 leading-none flex-shrink-0 w-10 text-right">
-                {point.letter}
-              </div>
-              <div className="flex-1">
-                <h3 className="font-serif text-[18px] mb-0.5">{point.title}</h3>
-                <p className="quote-cite italic mb-3">{point.latin}</p>
-                <p className="text-[15px] leading-relaxed mb-4">{point.desc}</p>
-                <div className="flex flex-wrap gap-2">
-                  {point.refs.map(ref => (
-                    <span key={ref} className="quote-cite inline-flex items-center gap-1 italic">
-                      <BookOpen className="w-2.5 h-2.5" />{ref}
-                    </span>
-                  ))}
-                </div>
-              </div>
+      <section id="solas" className="scroll-mt-6">
+        <h2 className="sr-only">As cinco solas</h2>
+        <dl className="grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+          {SOLAS.map(x => (
+            <div key={x.sola}>
+              <dt className="section-title" lang="la">{x.sola}</dt>
+              <dd className="mt-1.5 text-[17px] text-soft">{x.desc}</dd>
             </div>
+          ))}
+        </dl>
+      </section>
+
+      <section id="westminster" className="scroll-mt-6">
+        <h2 className="section-title">Confissão de Westminster</h2>
+        <p className="page-desc mb-5">Um resumo de capítulos escolhidos do texto de 1646.</p>
+        <dl className="tiles">
+          {WESTMINSTER.map(ch => (
+            <div key={ch.cap} className="tile">
+              <dt className="tile-title">{ch.title}</dt>
+              <dd className="mt-2.5 text-soft">{ch.summary}</dd>
+              <dd className="meta mt-auto pt-4">Capítulo {ch.cap}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section id="catecismo" className="scroll-mt-6">
+        <h2 className="section-title">Breve Catecismo de Westminster</h2>
+        <p className="page-desc mb-5">
+          {WSC.length} perguntas. Responda de cabeça e abra para conferir, ou <Link href="/memorizar" className="link text-[1em] text-strong">treine com cartões</Link>.
+        </p>
+        <div className="gap-2.5 lg:columns-2">
+          {WSC.map(qa => (
+            <details key={qa.n} className="glass mb-2.5 break-inside-avoid rounded-[26px]! p-0!">
+              <summary className="flex gap-4 rounded-[26px] px-6 py-4 text-[17px] font-medium leading-snug">
+                <span className="w-7 shrink-0 tabular-nums text-soft">{qa.n}</span>{qa.q}
+              </summary>
+              <p className="pb-5 pl-[4.25rem] pr-6 text-[17px] leading-relaxed">{qa.a}</p>
+            </details>
           ))}
         </div>
       </section>
 
-      <section className="space-y-6">
-        <div>
-          <h2 className="section-title">Confissão de Westminster</h2>
-          <p className="page-desc">1646</p>
-        </div>
-
-        <div className="space-y-2">
-          {WESTMINSTER.map((ch) => (
-            <div key={ch.cap} className="mist-row items-start">
-              <span className="quote-cite shrink-0 w-8 tabular-nums pt-0.5">
-                {ch.cap}
-              </span>
-              <div className="min-w-0">
-                <h3 className="font-serif text-[16px] mb-1">{ch.title}</h3>
-                <p className="quote-cite leading-relaxed">{ch.summary}</p>
-              </div>
-            </div>
+      <section id="citacoes" className="scroll-mt-6">
+        <Reel title="Citações">
+          {QUOTES.map(q => (
+            <li key={q.text} className="tile min-h-64">
+              <blockquote className="scripture">{q.text}</blockquote>
+              <p className="mt-auto pt-6 font-semibold">{q.author}</p>
+              <p className="meta">{q.source}</p>
+            </li>
           ))}
-        </div>
+        </Reel>
       </section>
-
-      <section className="space-y-6">
-        <div>
-          <h2 className="section-title">Catecismo Menor de Westminster</h2>
-          <p className="page-desc">1647 · 107 perguntas · use os flashcards em Memorizar</p>
-        </div>
-
-        <div className="space-y-1">
-          {WSC.map((qa) => (
-            <div key={qa.n} className="flex gap-4 py-3 border-b border-[#ececec]">
-              <span className="quote-cite shrink-0 w-7 tabular-nums pt-0.5">{qa.n}</span>
-              <div className="flex-1">
-                <p className="font-serif text-[15px] mb-1 leading-relaxed">{qa.q}</p>
-                <p className="quote-cite leading-relaxed">{qa.a}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="space-y-6">
-        <h2 className="section-title">Citações reformadas</h2>
-
-        <div className="space-y-8">
-          {QUOTES.map((q, i) => (
-            <div key={i}>
-              <blockquote className="font-serif text-[16px] leading-relaxed italic mb-2">
-                &ldquo;{q.text}&rdquo;
-              </blockquote>
-              <p className="text-[14px]">{q.author}</p>
-              {q.source && <p className="quote-cite mt-0.5">{q.source}</p>}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="space-y-4">
-        <h2 className="section-title">As cinco solas</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-          {SOLAS.map((s) => (
-            <div key={s.sola} className="quote-card text-center p-4">
-              <p className="font-serif text-[15px] mb-1">{s.sola}</p>
-              <p className="quote-cite">{s.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
     </div>
   )
 }

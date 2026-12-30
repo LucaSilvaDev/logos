@@ -1,123 +1,83 @@
-﻿import { auth } from "@/lib/auth"
-import { db } from "@/lib/db"
+import Image from "next/image"
 import Link from "next/link"
-import { PageHeader, PageActionLink } from "@/components/layout/PageHeader"
-import { NotebookPen } from "lucide-react"
-import { format } from "date-fns"
-import { ptBR } from "date-fns/locale"
+import { PageHeader } from "@/components/layout/PageHeader"
+import { auth } from "@/lib/auth"
+import { shortDayYear } from "@/lib/dates"
+import { db } from "@/lib/db"
+import { htmlToText } from "@/lib/pdf/html-to-nodes"
+import { cn } from "@/lib/utils"
 
-export default async function DevocionalPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ tag?: string }>
-}) {
+const tagsOf = (tags: string | null) => tags?.split(",").filter(Boolean) ?? []
+const opening = (html: string) => htmlToText(html).slice(0, 220)
+
+export default async function DevocionalPage({ searchParams }: { searchParams: Promise<{ tag?: string }> }) {
   const session = await auth()
-  const userId = session!.user!.id!
   const { tag: activeTag } = await searchParams
 
-  const devotionals = await db.devotional.findMany({
-    where: { userId },
+  const all = await db.devotional.findMany({
+    where: { userId: session!.user!.id! },
     orderBy: { createdAt: "desc" },
     select: { id: true, title: true, bibleRef: true, tags: true, createdAt: true, content: true },
   })
-
-  // Collect all unique tags across devotionals
-  const allTags = [...new Set(
-    devotionals.flatMap((d: { tags: string | null }) =>
-      d.tags ? d.tags.split(",").filter(Boolean) : []
-    )
-  )].sort()
-
-  const filtered = activeTag
-    ? devotionals.filter((d: { tags: string | null }) =>
-        d.tags?.split(",").includes(activeTag)
-      )
-    : devotionals
+  const tags = [...new Set(all.flatMap(d => tagsOf(d.tags)))].sort()
+  const shown = activeTag ? all.filter(d => tagsOf(d.tags).includes(activeTag)) : all
+  const [latest, ...older] = shown
 
   return (
-    <div className="max-w-2xl mx-auto px-2 py-8 space-y-8">
-
+    <div className="page">
       <PageHeader
-        title="Devocional"
-        description={`${filtered.length} entrada${filtered.length !== 1 ? "s" : ""}${activeTag ? ` · #${activeTag}` : ""}`}
-        action={<PageActionLink href="/devocional/novo">Nova entrada →</PageActionLink>}
+        of="/devocional" title="Devocional"
+        description={all.length === 0 ? "Um lugar para escrever o que o texto disse a você." : undefined}
+        action={<Link href="/devocional/novo" className="btn btn-main btn-big">Escrever</Link>}
       />
 
-      {allTags.length > 0 && (
-        <div className="flex flex-wrap gap-1">
-          <Link
-            href="/devocional"
-            className={`chip ${!activeTag ? "chip-on" : ""}`}
-          >
-            Todos
-          </Link>
-          {allTags.map(t => (
-            <Link
-              key={t}
-              href={activeTag === t ? "/devocional" : `/devocional?tag=${encodeURIComponent(t)}`}
-              className={`chip ${activeTag === t ? "chip-on" : ""}`}
-            >
+      {tags.length > 0 && (
+        <nav className="flex flex-wrap gap-2" aria-label="Filtrar por marcador">
+          <Link href="/devocional" className={cn("chip", !activeTag && "chip-on")} aria-current={!activeTag || undefined}>Todos</Link>
+          {tags.map(t => (
+            <Link key={t} href={activeTag === t ? "/devocional" : `/devocional?tag=${encodeURIComponent(t)}`} className={cn("chip", activeTag === t && "chip-on")} aria-current={activeTag === t || undefined}>
               #{t}
+            </Link>
+          ))}
+        </nav>
+      )}
+
+      {all.length === 0 ? (
+        <figure className="glass max-w-3xl">
+          <blockquote className="scripture">
+            Medita nisto, emprega-te totalmente nisso, para que o teu aproveitamento seja manifesto a todos.
+          </blockquote>
+          <figcaption className="meta mt-3">1 Timóteo 4:15</figcaption>
+        </figure>
+      ) : !latest ? (
+        <p className="page-desc">Nenhuma página com #{activeTag}. <Link href="/devocional" className="link text-strong">Ver todas</Link></p>
+      ) : (
+        <div className="tiles">
+          <Link href={`/devocional/${latest.id}`} className="scene col-span-full min-h-88">
+            <Image src="/images/cenas/vale.webp" alt="" fill preload sizes="(max-width: 1240px) 94vw, 1240px" className="object-cover" />
+            <h2 className="section-title max-w-[18em]">{latest.title}</h2>
+            {opening(latest.content) && <p className="scene-text mt-2 line-clamp-2 max-w-[38em] text-[17px]">{opening(latest.content)}</p>}
+            <Facts page={latest} className="text-white/90" />
+          </Link>
+          {older.map(d => (
+            <Link key={d.id} href={`/devocional/${d.id}`} className="tile min-h-56">
+              <h2 className="tile-title">{d.title}</h2>
+              {opening(d.content) && <p className="mt-2 mb-4 line-clamp-3 text-soft">{opening(d.content)}</p>}
+              <Facts page={d} className="mt-auto" />
             </Link>
           ))}
         </div>
       )}
-
-      <div className="hairline" />
-
-      {filtered.length === 0 && devotionals.length > 0 ? (
-        <div className="text-center py-12">
-          <p className="font-serif text-[16px]">Nenhum devocional com a tag <span className="font-medium">#{activeTag}</span></p>
-          <Link href="/devocional" className="text-link mt-3 inline-block">
-            Ver todos →
-          </Link>
-        </div>
-      ) : filtered.length === 0 ? (
-        <div className="text-center py-16">
-          <NotebookPen className="w-5 h-5 text-[#979799] mx-auto mb-4" />
-          <p className="font-serif text-[20px]">Nenhum devocional ainda</p>
-          <p className="page-desc mb-6">Comece registrando sua meditação diária</p>
-          <Link href="/devocional/novo" className="pill-action pill-action-fill">
-            Criar primeira entrada →
-          </Link>
-          <div className="quote-card quote-card-accent mt-10 text-left max-w-sm mx-auto">
-            <p className="font-serif text-[16px] leading-relaxed italic">
-              &ldquo;Medita nisto, emprega-te totalmente nisso, para que o teu aproveitamento seja manifesto a todos.&rdquo;
-            </p>
-            <p className="quote-cite mt-3">1 Timóteo 4:15</p>
-          </div>
-        </div>
-      ) : (
-        <div className="grid gap-3">
-          {filtered.map((d: { id: string; title: string; bibleRef: string | null; tags: string | null; createdAt: Date; content: string }) => {
-            const tags = d.tags ? d.tags.split(",").filter(Boolean) : []
-            const preview = d.content.replace(/<[^>]*>/g, "").slice(0, 140)
-            return (
-              <Link key={d.id} href={`/devocional/${d.id}`} className="mist-row">
-                <div className="min-w-0">
-                  <p className="text-[17px]">{d.title}</p>
-                  {d.bibleRef && (
-                    <p className="font-serif italic text-[15px] text-[#777b86] mt-0.5">{d.bibleRef}</p>
-                  )}
-                  {preview && (
-                    <p className="text-[14px] text-[#777b86] mt-1 line-clamp-2">{preview}</p>
-                  )}
-                  {tags.length > 0 && (
-                    <div className="flex gap-2 mt-2 flex-wrap">
-                      {tags.map(t => (
-                        <span key={t} className="quote-cite">#{t}</span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                <span className="quote-cite shrink-0">
-                  {format(new Date(d.createdAt), "d MMM yyyy", { locale: ptBR })}
-                </span>
-              </Link>
-            )
-          })}
-        </div>
-      )}
     </div>
+  )
+}
+
+function Facts({ page, className }: { page: { bibleRef: string | null; tags: string | null; createdAt: Date }; className: string }) {
+  return (
+    <p className={cn("meta flex flex-wrap gap-x-4 pt-3", className)}>
+      {page.bibleRef && <span className="font-semibold text-strong">{page.bibleRef}</span>}
+      <span>{shortDayYear(page.createdAt)}</span>
+      {tagsOf(page.tags).map(t => <span key={t}>#{t}</span>)}
+    </p>
   )
 }

@@ -1,0 +1,62 @@
+.app-main:has(.home) { padding-top: 0; overflow-x: clip; }
+.home {
+  /* A carta cabe entre o alto da tela e o dock, e cresce com a largura até um limite. */
+  --cw: min(21.7vw, 360px, (100dvh - 226px) / 1.6);
+  --wide: min(100vw - 2 * var(--gut), 96rem);
+  --col: calc(var(--wide) - var(--cw) * 2.9);
+  position: relative;
+  max-width: 96rem;
+  margin-inline: auto;
+}
+
+.home-stage { position: relative; }
+.home-hero {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  width: var(--col);
+  min-height: max(100dvh, 620px);
+  padding: 84px 0 118px;
+}
+.home-fan { position: absolute; top: calc(max(104px, 50dvh - var(--cw) * 0.8 - 40px) + env(safe-area-inset-top)); right: calc(var(--cw) * 0.84); }
+
+.home-hi { font-size: 19px; }
+/* --n é a largura da linha mais comprida, em em. */
+.home-title {
+  margin: 4px 0 14px -0.04em;
+  font-size: max(38px, min(160px, 11vw, 17.5dvh, var(--col) / var(--n)));
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+.home-title > span { display: block; }
+.home-lead { min-height: 2.8em; max-width: 29ch; margin-bottom: 26px; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.4; text-wrap: pretty; opacity: 0; transition: opacity 0.5s ease; }
+.home-lead[data-ready="true"] { opacity: 1; }
+
+.home-below { display: grid; grid-template-columns: 1.6fr 1fr; gap: 80px; align-items: end; padding-top: 30px; }
+.home-below .meta { font-size: 17px; }
+.home-word blockquote { font-size: clamp(34px, 4.45vw, 68px); font-weight: 600; line-height: 1.04; letter-spacing: -0.045em; text-wrap: balance; }
+.home-word blockquote[data-long="true"] { font-size: clamp(27px, 3vw, 46px); line-height: 1.12; letter-spacing: -0.038em; }
+.home-word .meta { margin-top: 18px; }
+.home-plan-today { font-size: 26px; font-weight: 600; line-height: 1.2; letter-spacing: -0.03em; }
+
+/* Sem lugar para os dois lado a lado, o leque desce. */
+@media (max-width: 1199px) {
+  .home { --cw: min(40vw, 300px); --col: var(--wide); }
+  .home-hero { min-height: 0; padding: calc(116px + env(safe-area-inset-top)) 0 0; }
+  .home-fan { position: relative; top: auto; right: auto; margin: 48px auto 0; }
+  .home-below { padding-top: 90px; gap: 56px; }
+}
+@media (max-width: 819px) {
+  .home { --cw: min(56vw, 280px); }
+  .home-hero { padding-top: calc(84px + env(safe-area-inset-top)); }
+  .home-hi { font-size: 17px; }
+  .home-title { font-size: max(38px, min(112px, var(--col) / var(--n))); margin-bottom: 10px; }
+  .home-lead { margin-bottom: 18px; }
+  .home-fan { --ratio: 1.42; margin-top: 30px; }
+  .home-below { grid-template-columns: minmax(0, 1fr); gap: 44px; padding-top: 72px; }
+}

@@ -1,3 +1,5 @@
+import { dayNumber } from "./dates"
+
 interface DailyVerse { ref: string; text: string }
 
 const VERSES: DailyVerse[] = [
@@ -6,7 +8,7 @@ const VERSES: DailyVerse[] = [
   { ref: "Efésios 2:8-9", text: "Porque pela graça vocês são salvos, por meio da fé, e isso não vem de vocês, é dom de Deus; não por obras, para que ninguém se glorie." },
   { ref: "Romanos 3:23-24", text: "Pois todos pecaram e estão destituídos da glória de Deus, sendo justificados gratuitamente pela sua graça, mediante a redenção que há em Cristo Jesus." },
   { ref: "Romanos 6:23", text: "Pois o salário do pecado é a morte, mas o dom gratuito de Deus é a vida eterna em Cristo Jesus, nosso Senhor." },
-  { ref: "Salmos 23:1-3", text: "O Senhor é o meu pastor; de nada me faltarei. Em lugares de verdes pastos me faz repousar; junto a águas tranquilas me conduz. Restaura a minha alma." },
+  { ref: "Salmos 23:1-3", text: "O Senhor é o meu pastor; nada me faltará. Em lugares de verdes pastos me faz repousar; junto a águas tranquilas me conduz. Restaura a minha alma." },
   { ref: "Jeremias 29:11", text: "Pois eu sei os planos que tenho para vocês, diz o Senhor, planos de fazê-los prosperar e não de lhes causar dano, planos de dar a vocês esperança e um futuro." },
   { ref: "Filipenses 4:13", text: "Posso fazer tudo por meio daquele que me fortalece." },
   { ref: "Provérbios 3:5-6", text: "Confie no Senhor de todo o seu coração e não se apoie no seu próprio entendimento; em todos os seus caminhos, reconheça-o, e ele aplainará as suas veredas." },
@@ -48,6 +50,5 @@ const VERSES: DailyVerse[] = [
 ]
 
 export function getDailyVerse(): DailyVerse {
-  const dayIndex = Math.floor(Date.now() / 86_400_000)
-  return VERSES[dayIndex % VERSES.length]
+  return VERSES[dayNumber() % VERSES.length]
 }

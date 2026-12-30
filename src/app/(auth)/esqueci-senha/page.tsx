@@ -1,9 +1,8 @@
-﻿"use client"
+"use client"
 
 import { useState } from "react"
 import Link from "next/link"
-import { Loader2 } from "lucide-react"
-import { AuthShell } from "@/components/auth/AuthShell"
+import { AuthError, AuthField, AuthShell, AuthSubmit } from "@/components/auth/AuthShell"
 
 export default function EsqueciSenhaPage() {
   const [email, setEmail] = useState("")
@@ -16,66 +15,36 @@ export default function EsqueciSenhaPage() {
     setLoading(true)
     setError("")
     try {
-      await fetch("/api/auth/forgot-password", {
+      const res = await fetch("/api/auth/forgot-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
       })
-      setSent(true)
+      if (res.ok) setSent(true)
+      else if (res.status === 429) setError("Foram muitos pedidos seguidos. Espere alguns minutos e tente de novo.")
+      else setError("O link não foi enviado. Tente de novo em um minuto.")
     } catch {
-      setError("Erro ao enviar email. Tente novamente.")
-    } finally {
-      setLoading(false)
+      setError("O link não foi enviado. Confira a conexão e tente de novo.")
     }
+    setLoading(false)
+  }
+
+  if (sent) {
+    return (
+      <AuthShell title="Confira seu e-mail" lede={`Se houver uma conta com ${email}, o link para criar outra senha chega em instantes. Olhe também o spam.`}>
+        <Link href="/entrar" className="btn btn-main">Voltar para entrar</Link>
+      </AuthShell>
+    )
   }
 
   return (
-    <AuthShell
-      title="Enviamos o caminho de volta."
-      lede="Digite o email da conta. Se existir, o link chega em seguida."
-    >
-      {sent ? (
-        <div className="text-center space-y-4">
-          <p className="text-sm leading-relaxed text-[#66635f]">
-            Se este email estiver cadastrado, você receberá um link para redefinir sua senha.
-          </p>
-          <Link href="/entrar" className="btn-ink">
-            Voltar ao login →
-          </Link>
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {error && (
-            <p className="text-sm text-[#c96b5a] bg-[#c96b5a]/8 border border-[#c96b5a]/20 rounded-2xl px-3 py-2">
-              {error}
-            </p>
-          )}
-
-          <div className="auth-field-group">
-            <label className="auth-label">Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              required
-              placeholder="seu@email.com"
-              autoComplete="email"
-              className="auth-field"
-            />
-          </div>
-
-          <button type="submit" disabled={loading} className="btn-ink">
-            {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-            {loading ? "Enviando…" : "Enviar link →"}
-          </button>
-
-          <p className="text-center text-sm text-[#66635f]">
-            <Link href="/entrar" className="text-[#1a1614] underline-offset-4 hover:underline">
-              Voltar ao login
-            </Link>
-          </p>
-        </form>
-      )}
+    <AuthShell title="Crie outra senha" lede="Digite o e-mail da sua conta e enviamos um link.">
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <AuthField label="E-mail" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} />
+        <AuthError>{error}</AuthError>
+        <AuthSubmit loading={loading}>{loading ? "Enviando…" : "Enviar o link"}</AuthSubmit>
+      </form>
+      <p className="mt-7"><Link href="/entrar" className="link">Voltar para entrar</Link></p>
     </AuthShell>
   )
 }

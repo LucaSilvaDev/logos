@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
+import { htmlToText } from "@/lib/pdf/html-to-nodes"
 import { BOOK_ID_NAMES } from "@/lib/reading-plan"
+import { searchVerses } from "@/lib/verse-search"
 
 export interface SearchResult {
   id:      string
@@ -13,7 +15,7 @@ export interface SearchResult {
 }
 
 function excerpt(text: string, query: string, maxLen = 120): string {
-  const plain = text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()
+  const plain = htmlToText(text)
   const idx = plain.toLowerCase().indexOf(query.toLowerCase())
   if (idx === -1) return plain.slice(0, maxLen) + (plain.length > maxLen ? "…" : "")
   const start = Math.max(0, idx - 40)
@@ -26,7 +28,7 @@ export async function GET(req: Request) {
   if (!session?.user?.id) return NextResponse.json({ error: "unauthorized" }, { status: 401 })
 
   const { searchParams } = new URL(req.url)
-  const q = searchParams.get("q")?.trim()
+  const q = searchParams.get("q")?.trim().slice(0, 200)
   if (!q || q.length < 2) return NextResponse.json([])
 
   const userId = session.user.id
@@ -73,12 +75,7 @@ export async function GET(req: Request) {
       select: { id: true, title: true, content: true, category: true, answered: true },
     }),
 
-    db.bibleVerse.findMany({
-      where: { text: { contains: q } },
-      orderBy: [{ book: "asc" }, { chapter: "asc" }, { verse: "asc" }],
-      take: 20,
-      select: { id: true, book: true, chapter: true, verse: true, version: true, text: true },
-    }),
+    searchVerses(q, 20),
   ])
 
   for (const d of devotionals) {
@@ -122,7 +119,7 @@ export async function GET(req: Request) {
       type:    "verse",
       title:   `${bookName} ${v.chapter}:${v.verse}`,
       excerpt: excerpt(v.text, q),
-      url:     `/biblia?book=${v.book}&chapter=${v.chapter}&version=${v.version}`,
+      url:     `/biblia?book=${v.book}&chapter=${v.chapter}&version=${v.version}&verse=${v.verse}`,
       meta:    v.version.toUpperCase(),
     })
   }

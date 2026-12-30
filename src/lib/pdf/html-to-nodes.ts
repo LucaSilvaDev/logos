@@ -1,135 +1,87 @@
-/**
- * Converts TipTap HTML output to a plain-text paragraph array suitable for react-pdf.
- * Keeps paragraph structure, headings, block quotes and list items.
- * Returns an array of { type, text, bold?, italic? } nodes.
- */
+/** Passa o HTML do editor para os blocos que o PDF desenha. Texto sem marcação vira um parágrafo por linha. */
+
+export interface PdfSegment { text: string; bold?: boolean; italic?: boolean; code?: boolean }
 
 export type PdfNode =
-  | { type: "heading";    text: string; level: 2 | 3 }
-  | { type: "paragraph";  segments: PdfSegment[] }
-  | { type: "blockquote"; text: string }
-  | { type: "listitem";   text: string; ordered: boolean; index: number }
+  | { type: "heading"; level: 2 | 3; segments: PdfSegment[] }
+  | { type: "paragraph" | "blockquote"; segments: PdfSegment[] }
+  | { type: "listitem"; marker: string; segments: PdfSegment[] }
   | { type: "divider" }
 
-export interface PdfSegment {
-  text:   string
-  bold?:  boolean
-  italic?: boolean
-  code?:  boolean
-}
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " }
+const decode = (text: string) =>
+  text.replace(/&(?:#(\d+)|#x([\da-f]+)|(\w+));/gi, (all, dec, hex, name) =>
+    dec ? String.fromCodePoint(Number(dec)) : hex ? String.fromCodePoint(parseInt(hex, 16)) : ENTITIES[name] ?? all)
 
-function stripTags(html: string) {
-  return html.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/&#39;/g, "'").replace(/&quot;/g, '"').trim()
-}
-
-function parseInline(html: string): PdfSegment[] {
-  const segments: PdfSegment[] = []
-
-  // Split by inline tags: <strong>, <em>, <code>, <mark>
-  const parts = html.split(/(<(?:strong|b|em|i|code|mark)[^>]*>[\s\S]*?<\/(?:strong|b|em|i|code|mark)>)/i)
-
-  for (const part of parts) {
-    if (!part) continue
-
-    const boldMatch   = part.match(/^<(?:strong|b)[^>]*>([\s\S]*?)<\/(?:strong|b)>$/i)
-    const italicMatch = part.match(/^<(?:em|i)[^>]*>([\s\S]*?)<\/(?:em|i)>$/i)
-    const codeMatch   = part.match(/^<code[^>]*>([\s\S]*?)<\/code>$/i)
-    const markMatch   = part.match(/^<mark[^>]*>([\s\S]*?)<\/mark>$/i)
-
-    if (boldMatch) {
-      const inner = stripTags(boldMatch[1])
-      if (inner) segments.push({ text: inner, bold: true })
-    } else if (italicMatch) {
-      const inner = stripTags(italicMatch[1])
-      if (inner) segments.push({ text: inner, italic: true })
-    } else if (codeMatch) {
-      const inner = stripTags(codeMatch[1])
-      if (inner) segments.push({ text: inner, code: true })
-    } else if (markMatch) {
-      const inner = stripTags(markMatch[1])
-      if (inner) segments.push({ text: inner, bold: true })
-    } else {
-      const text = stripTags(part)
-      if (text) segments.push({ text })
-    }
+/** Junta espaços repetidos sem comer o que separa um trecho em negrito do vizinho. */
+function tidy(segments: PdfSegment[]) {
+  const out: PdfSegment[] = []
+  for (const seg of segments) {
+    const before = out.at(-1)?.text ?? "\n"
+    const text = seg.text.replace(/[ \t]+/g, " ").replace(/ ?\n ?/g, "\n")
+    const kept = /\s$/.test(before) ? text.replace(/^ /, "") : text
+    if (kept) out.push({ ...seg, text: kept })
   }
-
-  return segments.filter(s => s.text.trim())
+  const last = out.at(-1)
+  if (last) last.text = last.text.trimEnd()
+  return out.filter(s => s.text)
 }
 
 export function htmlToNodes(html: string): PdfNode[] {
+  if (!/<(p|h[1-6]|ul|ol|blockquote|hr|br|div)\b/i.test(html)) html = html.split(/\n+/).map(line => `<p>${line}</p>`).join("")
+
   const nodes: PdfNode[] = []
-  if (!html) return nodes
+  const lists: { ordered: boolean; count: number }[] = []
+  const on = { bold: 0, italic: 0, code: 0, quote: 0 }
+  let segments: PdfSegment[] = []
+  let heading: 2 | 3 | 0 = 0
+  let marker = ""
 
-  // Normalise whitespace
-  const src = html.replace(/\r\n/g, "\n").replace(/\r/g, "\n")
-
-  // Extract block-level elements one by one
-  const blockRe = /<(h[1-6]|p|blockquote|ul|ol|hr)[^>]*>([\s\S]*?)<\/\1>|<hr\s*\/?>/gi
-  let match: RegExpExecArray | null
-
-  // Process ordered list items counting
-  let olCounter = 0
-
-  while ((match = blockRe.exec(src)) !== null) {
-    const tag  = match[1]?.toLowerCase() ?? "hr"
-    const inner = match[2] ?? ""
-
-    if (tag === "hr") {
-      nodes.push({ type: "divider" })
-      continue
-    }
-
-    if (tag === "h2" || tag === "h3") {
-      const text = stripTags(inner)
-      if (text) nodes.push({ type: "heading", text, level: tag === "h2" ? 2 : 3 })
-      continue
-    }
-
-    if (tag === "h1" || tag === "h4" || tag === "h5" || tag === "h6") {
-      const text = stripTags(inner)
-      if (text) nodes.push({ type: "heading", text, level: 2 })
-      continue
-    }
-
-    if (tag === "blockquote") {
-      const text = stripTags(inner)
-      if (text) nodes.push({ type: "blockquote", text })
-      continue
-    }
-
-    if (tag === "ul") {
-      const liRe = /<li[^>]*>([\s\S]*?)<\/li>/gi
-      let li: RegExpExecArray | null
-      while ((li = liRe.exec(inner)) !== null) {
-        const text = stripTags(li[1])
-        if (text) nodes.push({ type: "listitem", text, ordered: false, index: 0 })
-      }
-      olCounter = 0
-      continue
-    }
-
-    if (tag === "ol") {
-      olCounter = 0
-      const liRe = /<li[^>]*>([\s\S]*?)<\/li>/gi
-      let li: RegExpExecArray | null
-      while ((li = liRe.exec(inner)) !== null) {
-        const text = stripTags(li[1])
-        if (text) nodes.push({ type: "listitem", text, ordered: true, index: ++olCounter })
-      }
-      continue
-    }
-
-    if (tag === "p") {
-      if (!inner.trim() || inner.trim() === "<br>" || inner.trim() === "<br/>") {
-        nodes.push({ type: "paragraph", segments: [{ text: " " }] })
-        continue
-      }
-      const segs = parseInline(inner)
-      if (segs.length) nodes.push({ type: "paragraph", segments: segs })
-      continue
-    }
+  function flush() {
+    const done = tidy(segments)
+    segments = []
+    if (!done.length) return
+    if (heading) nodes.push({ type: "heading", level: heading, segments: done })
+    else if (lists.length) { nodes.push({ type: "listitem", marker, segments: done }); marker = "" }
+    else nodes.push({ type: on.quote ? "blockquote" : "paragraph", segments: done })
   }
 
+  for (const [token, slash, name] of html.replace(/\r\n?/g, "\n").matchAll(/<(\/?)([a-z][a-z0-9]*)[^>]*>|[^<]+|</gi)) {
+    if (!name) {
+      const text = decode(token.replace(/\n/g, " "))
+      segments.push({ text, ...(on.bold && { bold: true }), ...(on.italic && { italic: true }), ...(on.code && { code: true }) })
+      continue
+    }
+    const step = slash ? -1 : 1
+    switch (name.toLowerCase()) {
+      case "strong": case "b": case "mark": on.bold += step; break
+      case "em": case "i": on.italic += step; break
+      case "code": on.code += step; break
+      case "br": segments.push({ text: "\n" }); break
+      case "hr": flush(); nodes.push({ type: "divider" }); break
+      case "blockquote": flush(); on.quote += step; break
+      case "ul": case "ol":
+        flush()
+        if (slash) lists.pop()
+        else lists.push({ ordered: name.toLowerCase() === "ol", count: 0 })
+        break
+      case "li": {
+        flush()
+        const list = lists.at(-1)
+        if (!slash && list) marker = list.ordered ? `${++list.count}.` : "•"
+        break
+      }
+      case "h1": case "h2": case "h3": case "h4": case "h5": case "h6":
+        flush()
+        heading = slash ? 0 : name === "h3" || name === "H3" ? 3 : 2
+        break
+      case "p": case "div": flush(); break
+    }
+  }
+  flush()
   return nodes
 }
+
+/** O texto corrido de um conteúdo do editor, para resumos e buscas. */
+export const htmlToText = (html: string) =>
+  htmlToNodes(html).map(n => ("segments" in n ? n.segments.map(s => s.text).join("") : "")).filter(Boolean).join(" ").replace(/\s+/g, " ")

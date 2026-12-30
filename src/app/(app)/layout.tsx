@@ -12,11 +12,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!session) redirect("/entrar")
 
   return (
-    <AppShell
-      userName={session.user?.name}
-      userImage={session.user?.image}
-    >
-      {children}
-    </AppShell>
+    <AppShell userName={session.user?.name}>{children}</AppShell>
   )
 }

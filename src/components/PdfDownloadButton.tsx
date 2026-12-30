@@ -1,47 +1,30 @@
 "use client"
 
 import { useState } from "react"
-import { FileDown, Loader2 } from "lucide-react"
+import { Loader2 } from "lucide-react"
 
-interface Props {
-  href: string
-  className?: string
-}
-
-export function PdfDownloadButton({ href, className }: Props) {
-  const [loading, setLoading] = useState(false)
+export function PdfDownloadButton({ href }: { href: string }) {
+  const [state, setState] = useState<"idle" | "loading" | "error">("idle")
 
   async function download() {
-    setLoading(true)
+    setState("loading")
     try {
-      const res  = await fetch(href)
+      const res = await fetch(href)
       if (!res.ok) throw new Error()
-      const blob = await res.blob()
-      const url  = URL.createObjectURL(blob)
-      const a    = document.createElement("a")
-      // Extract filename from Content-Disposition header if available
-      const cd   = res.headers.get("Content-Disposition") ?? ""
-      const m    = cd.match(/filename="([^"]+)"/)
-      a.download = m?.[1] ?? "selah.pdf"
-      a.href     = url
+      const url = URL.createObjectURL(await res.blob())
+      const a = document.createElement("a")
+      a.download = res.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1] ?? "selah.pdf"
+      a.href = url
       a.click()
       URL.revokeObjectURL(url)
-    } catch { /* silent — network errors */ }
-    finally { setLoading(false) }
+      setState("idle")
+    } catch { setState("error") }
   }
 
   return (
-    <button
-      onClick={download}
-      disabled={loading}
-      className={className ?? "flex items-center gap-1.5 text-xs text-[#55524a] hover:text-[#8a8375] transition-colors font-serif disabled:opacity-50"}
-      title="Exportar PDF"
-    >
-      {loading
-        ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
-        : <FileDown className="w-3.5 h-3.5" />
-      }
-      {loading ? "Gerando…" : "PDF"}
+    <button type="button" onClick={download} disabled={state === "loading"} aria-live="polite" className="btn btn-small">
+      {state === "loading" && <Loader2 className="animate-spin" aria-hidden />}
+      {state === "loading" ? "Gerando…" : state === "error" ? "Falhou, tentar de novo" : "Baixar PDF"}
     </button>
   )
 }

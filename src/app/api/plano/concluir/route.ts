@@ -3,7 +3,10 @@ import { db } from "@/lib/db"
 import { NextResponse } from "next/server"
 import { getPassage, PLAN_CONFIG } from "@/lib/reading-plan"
 
-export async function POST() {
+/** 303: o navegador volta à página com GET, sem reenviar o formulário. */
+const backToPlan = (req: Request) => NextResponse.redirect(new URL("/plano", req.url), 303)
+
+export async function POST(req: Request) {
   const session = await auth()
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
@@ -13,6 +16,7 @@ export async function POST() {
   const planType = profile?.readingPlanType ?? "1y"
 
   const count = await db.readingPlanProgress.count({ where: { userId } })
+  if (count >= (PLAN_CONFIG[planType]?.days ?? 365)) return backToPlan(req)
   const nextDay = count + 1
   const passage = getPassage(planType, nextDay)
 
@@ -48,5 +52,5 @@ export async function POST() {
     update: { completedAt: new Date() },
   })
 
-  return NextResponse.redirect(new URL("/plano", process.env.NEXTAUTH_URL ?? "http://localhost:3000"))
+  return backToPlan(req)
 }

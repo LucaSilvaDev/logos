@@ -1,336 +1,130 @@
-﻿"use client"
+"use client"
 
-import { useState, useEffect } from "react"
-import { Save, Bell, BellOff, User, ChevronLeft, Check, LogOut } from "lucide-react"
+import { useEffect, useState } from "react"
 import { signOut } from "next-auth/react"
-import Link from "next/link"
-import { cn } from "@/lib/utils"
+import { PageHeader } from "@/components/layout/PageHeader"
+import { ScenePicker, ThemePicker } from "@/components/LookPickers"
+import { submitJson } from "@/lib/submit-json"
 
-const THEOLOGICAL_LINES = [
-  "Reformado", "Presbiteriano", "Batista Reformado", "Anglicano", "Luterano", "Metodista",
-]
-const CALVIN_POINTS = [
-  "TULIP — 5 Pontos", "4 Pontos (Amiraldismo)", "Sem posição definida",
-]
-const ESCHATOLOGY = [
-  "Pós-Tribulacionista · Pré-Milenista Histórico",
-  "Pré-Tribulacionista · Pré-Milenista Dispensacional",
-  "Amilenista",
-  "Pós-Milenista",
-  "Sem posição definida",
-]
-const VERSIONS = [
-  { id: "nvi", label: "NVI" },
-  { id: "naa", label: "NAA" },
-  { id: "nvt", label: "NVT" },
-]
+const HOURS = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, "0")}:00`)
+const pad = (n: number) => String(n).padStart(2, "0")
 
-function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
-  const padding = "=".repeat((4 - (base64String.length % 4)) % 4)
-  const base64  = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/")
-  const raw     = window.atob(base64)
-  const bytes   = new Uint8Array(raw.length)
-  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i)
-  return bytes
-}
-
-function localTimeToUtc(localHHMM: string): string {
-  const [hh, mm] = localHHMM.split(":").map(Number)
+/** O lembrete é guardado em UTC e mostrado na hora do aparelho. */
+function toUtc(local: string) {
   const d = new Date()
-  d.setHours(hh, mm, 0, 0)
-  return `${d.getUTCHours().toString().padStart(2, "0")}:${d.getUTCMinutes().toString().padStart(2, "0")}`
+  d.setHours(Number(local.slice(0, 2)), 0, 0, 0)
+  return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`
 }
-
-function utcTimeToLocal(utcHHMM: string): string {
-  const [hh, mm] = utcHHMM.split(":").map(Number)
+function toLocal(utc: string) {
   const d = new Date()
-  d.setUTCHours(hh, mm, 0, 0)
-  return `${d.getHours().toString().padStart(2, "0")}:${d.getMinutes().toString().padStart(2, "0")}`
+  d.setUTCHours(Number(utc.slice(0, 2)), Number(utc.slice(3)), 0, 0)
+  return `${pad(d.getHours())}:00`
 }
 
-function useNotification() {
-  const [permission, setPermission] = useState<NotificationPermission>("default")
-  const [subscribed, setSubscribed] = useState(false)
+function keyBytes(base64: string) {
+  const raw = atob((base64 + "=".repeat((4 - (base64.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/"))
+  return Uint8Array.from(raw, c => c.charCodeAt(0))
+}
+
+export function PerfilClient({ userName, userEmail, reminder }: { userName?: string | null; userEmail?: string | null; reminder: string | null }) {
+  return (
+    <div className="page">
+      <PageHeader of="/perfil" title={userName?.trim().split(" ")[0] || "Sua conta"} description={userEmail} />
+
+      <div className="grid gap-3.5 lg:grid-cols-2">
+        <section className="glass lg:row-span-2">
+          <h2 className="section-title">Foto de fundo</h2>
+          <p className="page-desc mb-6">Ela fica atrás do livro, do início e das imagens que você envia.</p>
+          <ScenePicker />
+        </section>
+        <section className="glass">
+          <h2 className="section-title">Página do livro</h2>
+          <p className="page-desc mb-6">Vale para a Bíblia e para as folhas de escrever.</p>
+          <ThemePicker />
+        </section>
+        <Reminder saved={reminder} />
+      </div>
+
+      <button type="button" onClick={() => signOut({ callbackUrl: "/entrar" })} className="btn">Sair da conta</button>
+    </div>
+  )
+}
+
+type Push = "checking" | "unsupported" | "blocked" | "off" | "on"
+
+function Reminder({ saved }: { saved: string | null }) {
+  const [push, setPush] = useState<Push>("checking")
+  const [time, setTime] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState("")
 
   useEffect(() => {
-    if (typeof Notification !== "undefined") setPermission(Notification.permission)
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.ready.then(reg =>
-        reg.pushManager.getSubscription().then(sub => setSubscribed(!!sub))
-      )
-    }
-  }, [])
+    let live = true
+    void (async () => {
+      const reg = "serviceWorker" in navigator && "PushManager" in window ? await navigator.serviceWorker.getRegistration() : null
+      const sub = await reg?.pushManager.getSubscription()
+      if (!live) return
+      setPush(!reg ? "unsupported" : Notification.permission === "denied" ? "blocked" : sub ? "on" : "off")
+      if (saved) setTime(toLocal(saved))
+    })()
+    return () => { live = false }
+  }, [saved])
 
-  async function subscribe() {
+  async function work(job: () => Promise<string>) {
+    setBusy(true)
+    setNote("")
+    try { setNote(await job()) } catch { setNote("Não deu certo. Confira a conexão e tente de novo.") }
+    setBusy(false)
+  }
+
+  const turnOn = () => work(async () => {
     const reg = await navigator.serviceWorker.ready
-    const existing = await reg.pushManager.getSubscription()
-    if (existing) { setSubscribed(true); return }
-
-    const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? ""
+    if (await Notification.requestPermission() !== "granted") { setPush(Notification.permission === "denied" ? "blocked" : "off"); return "" }
     const sub = await reg.pushManager.subscribe({
       userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(vapidKey),
+      applicationServerKey: keyBytes(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? ""),
     })
-
-    await fetch("/api/push/subscribe", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(sub.toJSON()),
-    })
-
-    setPermission("granted")
-    setSubscribed(true)
-  }
-
-  async function unsubscribe() {
-    const reg = await navigator.serviceWorker.ready
-    const sub = await reg.pushManager.getSubscription()
+    await submitJson("/api/push/subscribe", "POST", sub.toJSON())
+    setPush("on")
+    return time ? "" : "Escolha o horário."
+  })
+  const turnOff = () => work(async () => {
+    const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription()
     if (sub) {
-      await fetch("/api/push/subscribe", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ endpoint: sub.endpoint }),
-      })
+      await submitJson("/api/push/subscribe", "DELETE", { endpoint: sub.endpoint })
       await sub.unsubscribe()
     }
-    setSubscribed(false)
-  }
-
-  return { permission, subscribed, subscribe, unsubscribe }
-}
-
-interface Props {
-  userName?: string | null
-  userEmail?: string | null
-  userImage?: string | null
-}
-
-export function PerfilClient({ userName, userEmail, userImage }: Props) {
-  const { permission, subscribed, subscribe, unsubscribe } = useNotification()
-
-  const [theologicalLine,     setTheologicalLine]     = useState("Reformado")
-  const [calvinPoints,        setCalvinPoints]         = useState("TULIP — 5 Pontos")
-  const [eschatologyPosition, setEschatologyPosition] = useState("Pós-Tribulacionista · Pré-Milenista Histórico")
-  const [preferredVersions,   setPreferredVersions]   = useState(["nvi"])
-  const [dailyReminderTime,   setDailyReminderTime]   = useState("")
-  const [saving, setSaving] = useState(false)
-  const [saved,  setSaved]  = useState(false)
-
-  useEffect(() => {
-    fetch("/api/perfil").then(r => r.json()).then(d => {
-      if (!d) return
-      if (d.theologicalLine)     setTheologicalLine(d.theologicalLine)
-      if (d.calvinPoints)        setCalvinPoints(d.calvinPoints)
-      if (d.eschatologyPosition) setEschatologyPosition(d.eschatologyPosition)
-      if (d.preferredVersions)   setPreferredVersions(d.preferredVersions.split(",").filter(Boolean))
-      if (d.dailyReminderTime)   setDailyReminderTime(utcTimeToLocal(d.dailyReminderTime))
-    })
-  }, [])
-
-  function toggleVersion(id: string) {
-    setPreferredVersions(prev =>
-      prev.includes(id) ? prev.filter(v => v !== id) : [...prev, id]
-    )
-  }
-
-  async function save() {
-    setSaving(true)
-    await fetch("/api/perfil", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        theologicalLine,
-        calvinPoints,
-        eschatologyPosition,
-        preferredVersions: preferredVersions.join(","),
-        dailyReminderTime: dailyReminderTime ? localTimeToUtc(dailyReminderTime) : null,
-      }),
-    })
-    setSaving(false)
-    setSaved(true)
-    setTimeout(() => setSaved(false), 2000)
-  }
-
-  async function handleNotification() {
-    if (subscribed) {
-      await unsubscribe()
-    } else {
-      if (permission === "denied") return
-      await subscribe()
-    }
-  }
+    setPush("off")
+    return "Lembrete desligado neste aparelho."
+  })
+  const choose = (next: string) => work(async () => {
+    await submitJson("/api/perfil", "PATCH", { dailyReminderTime: next ? toUtc(next) : null })
+    setTime(next)
+    return next ? `Lembrete salvo para as ${next}.` : "Horário removido."
+  })
 
   return (
-    <div className="max-w-xl mx-auto px-6 py-8 space-y-8 animate-fade-in">
-
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <Link href="/dashboard" className="text-[#3d3a55] hover:text-[#8a8375] transition-colors">
-          <ChevronLeft className="w-4 h-4" />
-        </Link>
-        <div>
-          <h1 className="page-title">Perfil</h1>
-          <p className="page-desc">Conta, teologia e lembretes</p>
+    <section className="glass">
+      <h2 className="section-title">Lembrete diário</h2>
+      <p className="page-desc mb-6">
+        {push === "unsupported" ? "Este navegador não recebe avisos. No iPhone, adicione o Selah à tela de início e abra por lá."
+          : push === "blocked" ? "Os avisos do Selah estão bloqueados. Libere nas configurações do navegador e volte aqui."
+          : push === "on" ? "Um aviso neste aparelho, uma vez por dia."
+          : "Receba um aviso para ler, no horário que você escolher."}
+      </p>
+      {push === "off" && <button type="button" onClick={turnOn} disabled={busy} className="btn btn-main">Ligar o lembrete</button>}
+      {push === "on" && (
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="w-36"><span className="label">Horário</span>
+            <select value={time} onChange={e => void choose(e.target.value)} disabled={busy} className="input">
+              <option value="">Sem horário</option>
+              {HOURS.map(h => <option key={h}>{h}</option>)}
+            </select>
+          </label>
+          <button type="button" onClick={turnOff} disabled={busy} className="btn">Desligar</button>
         </div>
-      </div>
-
-      {/* User info */}
-      <div className="flex items-center gap-4">
-        {userImage ? (
-          <img src={userImage} alt="" className="w-12 h-12 rounded-full ring-1 ring-[#2e2b42]" />
-        ) : (
-          <div className="w-12 h-12 rounded-full bg-[#211f31] border border-[#2e2b42] flex items-center justify-center">
-            <User className="w-5 h-5 text-[#55524a]" />
-          </div>
-        )}
-        <div>
-          <p className="font-serif text-[#c9c0a8] text-base">{userName}</p>
-          <p className="text-[#3d3a55] text-xs">{userEmail}</p>
-        </div>
-      </div>
-
-      <div className="hairline" />
-
-      <section className="space-y-5">
-        <h2 className="section-title">Posição teológica</h2>
-
-        <div className="space-y-2">
-          <label className="text-xs text-[#55524a]">Linha teológica</label>
-          <div className="flex flex-wrap gap-2">
-            {THEOLOGICAL_LINES.map(v => (
-              <button key={v} type="button" onClick={() => setTheologicalLine(v)}
-                className={cn(
-                  "chip",
-                  theologicalLine === v ? "chip-on" : ""
-                )}>
-                {v}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <label className="text-xs text-[#55524a]">Soteriologia</label>
-          <div className="flex flex-wrap gap-2">
-            {CALVIN_POINTS.map(v => (
-              <button key={v} type="button" onClick={() => setCalvinPoints(v)}
-                className={cn(
-                  "chip",
-                  calvinPoints === v ? "chip-on" : ""
-                )}>
-                {v}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <label className="text-xs text-[#55524a]">Escatologia</label>
-          <div className="flex flex-col gap-1.5">
-            {ESCHATOLOGY.map(v => (
-              <button key={v} type="button" onClick={() => setEschatologyPosition(v)}
-                className={cn(
-                  "chip w-full justify-start rounded-2xl",
-                  eschatologyPosition === v ? "chip-on" : ""
-                )}>
-                {v}
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <div className="hairline" />
-
-      <section className="space-y-3">
-        <h2 className="section-title">Versões preferidas</h2>
-        <div className="flex gap-2">
-          {VERSIONS.map(v => (
-            <button key={v.id} type="button" onClick={() => toggleVersion(v.id)}
-              className={cn(
-                "chip",
-                preferredVersions.includes(v.id) ? "chip-on" : ""
-              )}>
-              {v.label}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <div className="hairline" />
-
-      <section className="space-y-4">
-        <h2 className="section-title">Lembrete diário</h2>
-
-        <div className="card-soft px-5 py-4 flex items-center justify-between gap-4">
-          <div>
-            <p className="text-[#c9c0a8] text-sm font-serif">Notificação push</p>
-            <p className="text-[#3d3a55] text-xs mt-0.5">
-              {permission === "denied"
-                ? "Bloqueada no navegador — habilite nas configurações do sistema"
-                : subscribed
-                  ? "Ativa — receba lembretes no horário configurado"
-                  : "Desativada"}
-            </p>
-          </div>
-          <button
-            onClick={handleNotification}
-            disabled={permission === "denied"}
-            className={cn(
-              "chip",
-              subscribed ? "chip-on" : ""
-            )}
-          >
-            {subscribed ? <Bell className="w-3.5 h-3.5" /> : <BellOff className="w-3.5 h-3.5" />}
-            {subscribed ? "Ativada" : "Ativar"}
-          </button>
-        </div>
-
-        {subscribed && (
-          <div className="space-y-1.5">
-            <label className="text-xs text-[#55524a]">Horário do lembrete</label>
-            <input
-              type="time"
-              step="3600"
-              value={dailyReminderTime}
-              onChange={e => {
-                const val = e.target.value
-                if (val) {
-                  const [hh] = val.split(":")
-                  setDailyReminderTime(`${hh}:00`)
-                } else {
-                  setDailyReminderTime("")
-                }
-              }}
-              className="app-input px-4 py-2 text-sm w-40"
-            />
-            <p className="text-[#3d3a55] text-[10px]">Horário local · apenas horas cheias</p>
-          </div>
-        )}
-      </section>
-
-      <div className="h-px bg-[#2e2b42]" />
-
-      <div className="flex items-center justify-between gap-4">
-        <button
-          onClick={save}
-          disabled={saving}
-          className="btn-gold px-6 py-2.5 rounded-xl text-sm flex items-center gap-2 disabled:opacity-50"
-        >
-          {saved
-            ? <><Check className="w-4 h-4" /> Salvo</>
-            : <><Save className="w-4 h-4" /> {saving ? "Salvando..." : "Salvar Perfil"}</>
-          }
-        </button>
-
-        <button
-          onClick={() => signOut({ callbackUrl: "/entrar" })}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm text-[#55524a] hover:text-[#e07070] border border-[#2e2b42] hover:border-[#e07070]/30 transition-all duration-200"
-        >
-          <LogOut className="w-4 h-4" />
-          Sair da conta
-        </button>
-      </div>
-    </div>
+      )}
+      <p aria-live="polite" className="meta mt-3 empty:hidden">{note}</p>
+    </section>
   )
 }

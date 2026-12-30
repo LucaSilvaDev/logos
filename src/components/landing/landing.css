@@ -1,0 +1,78 @@
+.lp { overflow-x: clip; }
+.lp section { padding-inline: var(--gut); }
+/* A luz fica atrás do leque e o resto do alto escurece. */
+.lp::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 1100px;
+  background: radial-gradient(70vw 640px at 50% 66%, rgba(12, 10, 20, 0), rgba(12, 10, 20, 0.88) 84%);
+  mask-image: linear-gradient(#000 80%, transparent);
+  -webkit-mask-image: linear-gradient(#000 80%, transparent);
+}
+
+.lp-hero { --cw: min(21.6vw, 330px); display: flex; flex-direction: column; align-items: center; padding-top: calc(112px + env(safe-area-inset-top)); text-align: center; }
+.lp-hero h1, .lp-end h2 { font-weight: 600; letter-spacing: -0.052em; overflow-wrap: break-word; text-wrap: balance; }
+.lp-hero h1 { font-size: clamp(54px, 9.45vw, 150px); line-height: 0.93; }
+.lp-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px 28px; margin-top: 30px; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.4; }
+.lp-fan { --ratio: 1.42; margin-top: clamp(44px, 5vw, 72px); }
+.lp-fan .scene::after { background: none; }
+.lp-leaf {
+  height: 100%;
+  overflow: hidden;
+  padding: calc(var(--cw) * 0.11) calc(var(--cw) * 0.103);
+  border-radius: var(--radius);
+  color: var(--page-ink);
+  background: var(--paper);
+  box-shadow: 0 34px 60px -22px rgba(0, 0, 0, 0.75);
+  font-size: max(14px, calc(var(--cw) * 0.055));
+  line-height: 1.5;
+  text-align: left;
+}
+.lp-leaf p + p { margin-top: 0.5em; }
+.lp-leaf sup { margin-right: 0.45em; font-size: 0.63em; font-weight: 700; line-height: 0; vertical-align: 0.45em; color: var(--page-num); }
+.lp-leaf-top { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: calc(var(--cw) * 0.075); font-size: calc(var(--cw) * 0.11); font-weight: 600; line-height: 1; letter-spacing: -0.045em; }
+.lp-leaf-top span + span { font-size: 2.6em; line-height: 0.78; letter-spacing: -0.06em; color: var(--page-num); }
+
+.lp-try, .lp-more, .lp-end { width: min(100%, 96rem); margin-inline: auto; }
+.lp-try { padding-top: clamp(110px, 17vh, 180px); }
+.bk-reader.lp-book { height: clamp(34rem, 100dvh - 9rem, 53rem); margin-top: 34px; padding: 0; }
+.lp-book .bk-room { margin-bottom: 14px; }
+.lp-book .bk-pages { touch-action: pan-y pinch-zoom; }
+
+.lp-more { padding-top: clamp(90px, 15vh, 160px); }
+.lp-more ul { display: grid; gap: 16px; margin-top: 40px; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 300px 220px 280px; }
+.lp-more li { min-height: 0; padding: 26px 28px; }
+.lp-more li:nth-child(1) { grid-area: 1 / 1 / 3 / 6; }
+.lp-more li:nth-child(2) { grid-area: 1 / 6 / 2 / 13; }
+.lp-more li:nth-child(3) { grid-area: 2 / 6 / 4 / 9; }
+.lp-more li:nth-child(4) { grid-area: 2 / 9 / 4 / 13; }
+.lp-more li:nth-child(5) { grid-area: 3 / 1 / 4 / 6; }
+.lp-more .bead { position: absolute; top: 26px; left: 28px; width: 60px; height: 60px; }
+.lp-more li:first-child .bead { width: 72px; height: 72px; }
+.lp-more .scene-title { font-size: clamp(1.6rem, 2.5vw, 2.25rem); }
+.lp-more .scene-text { max-width: 22em; margin-top: 6px; font-size: 17px; text-wrap: pretty; }
+
+.lp-end { display: grid; justify-items: center; gap: 36px; padding-block: clamp(120px, 21vh, 200px) clamp(90px, 17vh, 150px); text-align: center; }
+.lp-end h2 { font-size: clamp(56px, 10.4vw, 160px); line-height: 0.96; }
+.lp-foot { width: min(100%, 96rem); margin-inline: auto; padding: 0 var(--gut) calc(34px + env(safe-area-inset-bottom)); }
+.lp-foot p { max-width: 46em; }
+
+@media (max-width: 1099px) {
+  .lp-hero { --cw: min(34vw, 300px); }
+  .lp-more ul { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: 320px; }
+  .lp-more li:nth-child(n) { grid-area: auto; }
+  .lp-more li:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 819px) {
+  .lp::before { background: radial-gradient(140vw 420px at 50% 62%, rgba(12, 10, 20, 0.05), rgba(12, 10, 20, 0.86) 88%); height: 860px; }
+  .lp-hero { --cw: min(62vw, 300px); padding-top: calc(100px + env(safe-area-inset-top)); }
+  .lp-act { flex-direction: column; margin-top: 18px; }
+  .lp-act p { max-width: 15em; text-wrap: balance; }
+  .lp-leaf { font-size: max(15px, calc(var(--cw) * 0.066)); }
+  .lp-leaf p:nth-child(4) { display: none; }
+  .bk-reader.lp-book { height: 37rem; margin-inline: calc(var(--gut) * -1); }
+  .lp-more ul { grid-template-columns: minmax(0, 1fr); gap: 12px; grid-auto-rows: 260px; }
+  .lp-more .scene-text { font-size: 16px; }
+}

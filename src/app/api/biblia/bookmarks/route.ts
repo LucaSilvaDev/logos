@@ -11,6 +11,8 @@ const createSchema = z.object({
   label:   z.string().max(100).optional(),
 })
 
+const deleteSchema = createSchema.pick({ book: true, chapter: true, version: true }).extend({ verse: z.number().int().min(1) })
+
 export async function GET(req: Request) {
   const session = await auth()
   if (!session?.user?.id) return NextResponse.json([])
@@ -24,7 +26,7 @@ export async function GET(req: Request) {
 
   const bookmarks = await db.bookmark.findMany({
     where: { userId: session.user.id, book, chapter, version },
-    select: { id: true, verse: true, label: true },
+    select: { verse: true, label: true },
   })
 
   return NextResponse.json(bookmarks)
@@ -36,7 +38,7 @@ export async function POST(req: Request) {
   const session = await auth()
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
-  const body = await req.json()
+  const body = await req.json().catch(() => null)
   const parsed = createSchema.safeParse(body)
   if (!parsed.success) return NextResponse.json({ error: "Invalid data" }, { status: 400 })
 
@@ -65,10 +67,10 @@ export async function DELETE(req: Request) {
   const session = await auth()
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
-  const { id } = await req.json()
-  if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 })
+  const parsed = deleteSchema.safeParse(await req.json().catch(() => null))
+  if (!parsed.success) return NextResponse.json({ error: "Invalid data" }, { status: 400 })
 
-  await db.bookmark.deleteMany({ where: { id, userId: session.user.id } })
+  await db.bookmark.deleteMany({ where: { ...parsed.data, userId: session.user.id } })
 
   return NextResponse.json({ ok: true })
 }

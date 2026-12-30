@@ -1,18 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <radialGradient id="glow" cx="50%" cy="38%" r="52%">
-      <stop offset="0%" stop-color="#c9a654" stop-opacity="0.12"/>
-      <stop offset="100%" stop-color="#12111e" stop-opacity="0"/>
-    </radialGradient>
+    <linearGradient id="ink" x2="0" y2="1"><stop stop-color="#1b1627"/><stop offset="1" stop-color="#0c0a14"/></linearGradient>
+    <radialGradient id="bead" cx=".36" cy=".22" r=".95"><stop stop-color="#ffa477"/><stop offset=".55" stop-color="#f06a35"/><stop offset="1" stop-color="#d9531f"/></radialGradient>
   </defs>
-  <!-- Background -->
-  <rect width="512" height="512" rx="112" fill="#12111e"/>
-  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
-  <!-- BookOpen icon (Lucide, 24×24 scaled to 256×256, centered) -->
-  <g transform="translate(128 128) scale(10.667)"
-     fill="none" stroke="#c9a654" stroke-width="1.8"
-     stroke-linecap="round" stroke-linejoin="round" opacity="0.88">
-    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-  </g>
+  <rect width="512" height="512" rx="116" fill="url(#ink)"/>
+  <circle cx="256" cy="256" r="172" fill="url(#bead)"/>
+  <rect x="199.81333333333333" y="180.32" width="38.98666666666667" height="151.36" rx="19.493333333333336" fill="#17121f"/><rect x="273.2" y="180.32" width="38.98666666666667" height="151.36" rx="19.493333333333336" fill="#17121f"/>
 </svg>

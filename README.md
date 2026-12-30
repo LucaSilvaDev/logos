@@ -1,172 +1,83 @@
-# Selah — Aplicativo de Estudo Bíblico
+# Selah
 
-> **Pausa · Medita · Contempla**
+Um app de estudo bíblico em português. A Bíblia abre como um livro: você vira a página para continuar a leitura.
 
-Aplicativo web de leitura e estudo bíblico com foco em disciplina espiritual reformada. Desenvolvido com Next.js 16 App Router, TypeScript e uma identidade visual própria inspirada em candelas e vidro líquido.
+## O que ele faz
 
----
+**Bíblia**
+- Livro com página que vira: arraste o canto ou o meio da folha, deslize no celular, use as setas do teclado ou toque nas bordas. No fim de um capítulo a virada leva ao próximo.
+- NVI, NAA, NVT e Bíblia Livre, com comparação de versões versículo a versículo.
+- Grifos em quatro cores, marcadores, nota por versículo e nota do capítulo.
+- Versículo como imagem 1080×1350, com a foto de fundo que a pessoa escolheu.
+- Modo foco, tamanho da letra, página clara ou escura.
 
-## Funcionalidades
+**Escrever e estudar**
+- Devocional com editor, referência, marcadores e PDF.
+- Notas de estudo por livro (exegese, teologia, aplicação, palavra, referência cruzada), com nota rápida e PDF.
+- Orações: pedidos abertos e respondidos, a oração da hora e orações da Bíblia e da história.
+- Memorizar: cartões com os versículos grifados, o Breve Catecismo de Westminster ou dez versículos ao acaso.
 
-### Bíblia
-- Leitor de capítulos com 3 versões (NVI, NAA, NVT)
-- Grifos coloridos por versículo, persistidos no banco
-- Marcadores de versículo
-- Nota por versículo e nota de capítulo (painel inline)
-- Compartilhamento e download de versículo como imagem (canvas 1080×1080)
-- Modo imersivo (fullscreen) com barra de leitura de progresso
-- Busca full-text nos versículos já lidos
+**Acompanhar**
+- Oito planos de leitura, progresso por livro e dias seguidos de leitura.
+- Lembrete diário por notificação, na hora escolhida no Perfil.
+- História da igreja em linha do tempo, notas de escatologia e biblioteca.
+- Busca nos versículos e no que você escreveu.
 
-### Memorização
-- Flashcards a partir dos grifos do usuário
-- Flip animado (CSS 3D transform)
-- Sistema de "já sei / rever depois" com fila dinâmica
-- Modo aleatório: carrega versículos adicionais do cache de leitura
-- Progresso da sessão persistido no `sessionStorage` (evita reinício ao navegar)
+Funciona como app instalado (PWA) e tem projeto iOS com Capacitor em `ios/`.
 
-### Devocional
-- Editor de registro diário com título, referência bíblica e tags
-- Histórico com preview do conteúdo
-- Estado vazio com citação temática
+## Rodar no computador
 
-### Plano de Leitura
-- 8 planos disponíveis (Bíblia completa 1 ano/6 meses, NT/AT separados, Salmos, Evangelhos)
-- Progresso diário com barra e percentual
-- Histórico das últimas 7 leituras concluídas
-- Marcação de leitura do dia via formulário server-action
-
-### Orações
-- Registro de orações pessoais por categoria (pessoal, família, igreja, missões)
-- Marcar como respondida com confirmação
-- Oração da hora: 12 orações de teólogos reformados, rotacionadas de hora em hora
-- Biblioteca de 7 orações apostólicas e bíblicas
-
-### Estudo
-- Organização de notas por livro bíblico com código de cores por gênero literário
-- Tipos de nota: exegese, teologia, aplicação, estudo de palavra, referência cruzada
-- Nota rápida inline diretamente na página do livro
-- Editor de nota completo com TipTap (rich text)
-
-### Escatologia
-- Notas pós-tribulacionistas / pré-milenial histórico organizadas por livro profético
-
-### Outras
-- Dashboard com cartão "Continue onde parou", Versículo do Dia, Plano em andamento
-- Ações rápidas em pills
-- Perfil de usuário com configurações de plano
-- Tema claro/light com transição suave (View Transitions API)
-- Sidebar colapsável; auto-colapso em rotas de leitura
-- Notificações push via Web Push / VAPID
-
----
-
-## Stack
-
-| Camada | Tecnologia |
-|---|---|
-| Framework | Next.js 16.2 (App Router, Server Components) |
-| Linguagem | TypeScript 5 |
-| Estilo | Tailwind CSS v4 |
-| ORM | Prisma 7 + libSQL adapter |
-| Banco (dev) | SQLite local (`dev.db`) |
-| Banco (prod) | Turso (libSQL na edge) |
-| Auth | NextAuth v5 (credentials + Google OAuth) |
-| E-mail | Resend (recuperação de senha) |
-| Rich text | TipTap |
-| Push | Web Push / VAPID |
-| Deploy | Vercel |
-
----
-
-## Segurança implementada
-
-- Enumeração de e-mail bloqueada: register e login retornam respostas de tempo uniforme
-- Hash dummy com `bcrypt.compare` para usuários inexistentes (equaliza timing)
-- Sanitização XSS: `sanitizeRichText` (allowlist TipTap) e `sanitizePlainText` em todas as entradas
-- Headers: HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, CSP em Report-Only
-- Validação de 72 bytes no registro (limite silencioso do bcrypt)
-- Cotas de highlights e bookmarks por usuário
-- Autenticação exigida em todos os endpoints da API
-
----
-
-## Rodando localmente
-
-### Pré-requisitos
-- Node.js 20+
-- npm
-
-### Instalação
+Precisa de Node.js 22 ou mais novo.
 
 ```bash
-git clone https://github.com/LucaSilvaDev/logos.git
-cd logos
 npm install
+npm run dev:local
 ```
 
-### Variáveis de ambiente
+`dev:local` abre http://localhost:3100 com um banco só seu em `.local/dev-local.db` e cria uma conta de teste; o login fica em `.local/conta-de-teste.json`. Para recomeçar do zero: `npm run dev:local -- --reset`.
 
-Copie o arquivo de exemplo e preencha os valores:
+> `npm run dev` lê o `.env.local`. Se ele tiver `TURSO_DATABASE_URL`, tudo o que você fizer ali vale no banco de produção.
 
-```bash
-cp .env.example .env.local
-```
+As variáveis de ambiente estão explicadas em `.env.example`.
 
-Consulte os comentários em `.env.example` para instruções de cada variável.
+| Comando | Para quê |
+|---|---|
+| `npm run dev:local` | Desenvolver com o banco local |
+| `npm test` | Testes (Vitest) |
+| `npm run lint` | ESLint |
+| `npm run build` | Compilar para produção |
+| `node scripts/raster-icons.mjs` | Gerar de novo os ícones e as telas de abertura |
+| `npm run cap:sync` | Atualizar o projeto iOS |
 
-### Banco de dados
+## Como é feito
 
-```bash
-# Criar o banco local e aplicar migrations
-npx prisma migrate dev
-
-# Gerar o cliente Prisma
-npx prisma generate
-```
-
-### Iniciar
-
-```bash
-npm run dev
-```
-
-Acesse [http://localhost:3000](http://localhost:3000).
-
----
-
-## Estrutura do projeto
+Next.js 16 (App Router), React 19, TypeScript, Tailwind v4, Prisma 7 com libSQL/Turso, NextAuth v5, TipTap, Resend, Web Push e Vercel.
 
 ```
 src/
-├── app/
-│   ├── (app)/          # Rotas autenticadas (Bíblia, Devocional, Plano…)
-│   ├── (auth)/         # Login, cadastro, recuperação de senha
-│   └── api/            # Route handlers (REST)
-├── components/
-│   └── layout/         # AppShell, Sidebar, Topbar, BottomNav
-└── lib/
-    ├── auth.ts          # Configuração NextAuth v5
-    ├── db.ts            # Cliente Prisma + adapter Turso
-    └── reading-plan.ts  # Lógica dos planos de leitura
-prisma/
-├── schema.prisma        # Modelos de dados
-└── migrations/          # Histórico de migrations
+  app/(app)/            páginas de quem entrou
+  app/(auth)/           entrar, cadastro e senha
+  app/api/              rotas da API
+  components/bible/     o livro, a barra do leitor e os painéis
+  components/layout/    foto de fundo, dock e cabeçalhos
+  components/landing/   página de apresentação
+  hooks/useBiblePage.ts texto, posição, grifos, marcadores e notas do leitor
+  lib/                  regras puras (dobra da página, planos, datas, PDF), com testes ao lado
+prisma/                 modelos e migrações
 ```
 
----
+- **A virada.** `lib/page-fold.ts` calcula a dobra a partir do ponto em que a folha é segurada; `components/bible/book/BibleBook.tsx` desenha. Só `transform`, `opacity` e recortes mudam durante o gesto.
+- **Datas.** O servidor roda em UTC. Toda data mostrada ou contada passa por `lib/dates.ts`, no horário de Brasília.
+- **Lembrete.** `vercel.json` chama `/api/push/send` a cada hora, protegido por `CRON_SECRET`.
 
-## Design
+## Segurança
 
-A identidade visual é inspirada em candelas e vidro líquido:
+- Todas as rotas de dados exigem sessão e filtram pelo dono do registro.
+- Entrada validada com zod; HTML do editor passa por uma lista de marcações permitidas (`lib/sanitize.ts`).
+- Login, cadastro e recuperação de senha não revelam se um e-mail existe.
+- HSTS, CSP (que também proíbe abrir o app dentro de outro site), `Referrer-Policy` e `Permissions-Policy` em `next.config.ts`.
 
-- **`candle-enter`** — animação de entrada com fade + slide suave
-- **`candle-flame`** — entrada com overshoot, simulando a oscilação de uma chama
-- **`flame-hover`** — glow dourado pulsante no hover via pseudo-elemento `::after` (não conflita com `animation-fill-mode: forwards` dos cards)
-- Orbs de fundo animados (glassmorphism líquido)
-- Paleta escura com dourado `#c9a654` como cor primária
+## Créditos
 
----
-
-## Licença
-
-Uso pessoal e portfólio. Código disponível para referência.
+- Bíblia Livre, CC BY 3.0 BR. NVI, NAA e NVT pertencem às suas editoras e são carregadas dos serviços de leitura, com cache.
+- Uso pessoal e portfólio; veja `LICENSE`.

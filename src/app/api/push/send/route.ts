@@ -3,18 +3,21 @@ import webpush from "web-push"
 import { db } from "@/lib/db"
 
 export async function GET(req: Request) {
-  webpush.setVapidDetails(
-    process.env.VAPID_EMAIL ?? "mailto:noreply@example.com",
-    process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "",
-    process.env.VAPID_PRIVATE_KEY ?? "",
-  )
   const authHeader = req.headers.get("authorization") ?? ""
   const secret = process.env.CRON_SECRET
   if (!secret || authHeader !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 })
   }
 
-  const now  = new Date()
+  webpush.setVapidDetails(
+    process.env.VAPID_EMAIL ?? "mailto:noreply@example.com",
+    process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "",
+    process.env.VAPID_PRIVATE_KEY ?? "",
+  )
+
+  // Roda de hora em hora. No plano gratuito da Vercel a chamada pode sair até 15
+  // minutos fora da hora cheia; a folga abaixo mantém a hora certa.
+  const now  = new Date(Date.now() + 15 * 60_000)
   const time = `${now.getUTCHours().toString().padStart(2, "0")}:00`
 
   const profiles = await db.userProfile.findMany({
@@ -28,8 +31,8 @@ export async function GET(req: Request) {
   const subs = await db.pushSub.findMany({ where: { userId: { in: userIds } } })
 
   const payload = JSON.stringify({
-    title: "Selah — Leitura do dia",
-    body: "Sua leitura diária está esperando.",
+    title: "Hora de ler",
+    body: "Sua leitura de hoje está aberta no Selah.",
     url: "/plano",
   })
 

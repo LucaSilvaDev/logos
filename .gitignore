@@ -58,7 +58,19 @@ next-env.d.ts
 *.db-journal
 *.db-wal
 *.db-shm
+/.local/
 dev.log
 dev.err
 
 .vercel
+
+# Capacitor / Xcode
+ios/App/Pods
+ios/App/Podfile.lock
+ios/App/App/public
+ios/DerivedData
+**/*.xcuserstate
+xcuserdata/
+
+# quadro do Superdesign (contexto e rascunhos locais)
+/.superdesign/

@@ -1,8 +1,10 @@
-﻿"use client"
+"use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, Save } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
+import { submitJson } from "@/lib/submit-json"
 import { cn } from "@/lib/utils"
 
 const CATEGORIES = [
@@ -18,69 +20,55 @@ export default function NovaOracaoPage() {
   const [content, setContent] = useState("")
   const [category, setCategory] = useState("personal")
   const [saving, setSaving] = useState(false)
+  const [error, setError] = useState("")
 
-  async function save() {
-    if (!title.trim()) return
+  async function save(e: React.FormEvent) {
+    e.preventDefault()
     setSaving(true)
+    setError("")
     try {
-      const res = await fetch("/api/oracoes", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, content, category }),
-      })
-      if (res.ok) router.push("/oracoes")
-    } finally {
+      await submitJson("/api/oracoes", "POST", { title: title.trim(), content, category })
+      router.push("/oracoes")
+      router.refresh()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "A oração não foi salva. Tente de novo.")
       setSaving(false)
     }
   }
 
   return (
-    <div className="max-w-lg mx-auto px-2 py-8 space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
-        <button onClick={() => router.back()}
-          className="flex items-center gap-1.5 text-[#3d3a55] hover:text-[#8a8375] text-sm transition-colors font-serif">
-          <ArrowLeft className="w-4 h-4" /> Voltar
-        </button>
-        <button onClick={save} disabled={!title.trim() || saving}
-          className="text-link disabled:opacity-30">
-          <Save className="w-3.5 h-3.5" /> {saving ? "Salvando…" : "Salvar"}
-        </button>
+    <form onSubmit={save} className="page page-narrow">
+      <div className="desk-bar">
+        <Link href="/oracoes" className="btn btn-small"><ArrowLeft aria-hidden />Orações</Link>
+        <button type="submit" disabled={!title.trim() || saving} className="btn btn-main btn-small">{saving ? "Salvando…" : "Salvar"}</button>
+      </div>
+      <h1 className="page-title is-mid">Nova oração</h1>
+      {error && <p role="alert" className="mt-4! text-bad">{error}</p>}
+
+      <div className="mt-8! space-y-6">
+        <div>
+          <label htmlFor="pedido" className="label">Pedido</label>
+          <input id="pedido" value={title} onChange={e => setTitle(e.target.value)} maxLength={200} required autoFocus className="input" />
+        </div>
+        <div role="group" aria-label="Por quem" className="flex flex-wrap gap-2">
+          {CATEGORIES.map(c => (
+            <button key={c.id} type="button" aria-pressed={category === c.id} onClick={() => setCategory(c.id)} className={cn("chip", category === c.id && "chip-on")}>
+              {c.label}
+            </button>
+          ))}
+        </div>
+        <div>
+          <label htmlFor="palavras" className="label">Nas suas palavras</label>
+          <textarea id="palavras" value={content} onChange={e => setContent(e.target.value)} rows={8} maxLength={5000} className="input min-h-52 py-4 text-[1.1rem]" />
+        </div>
       </div>
 
-      <h1 className="page-title">Nova oração</h1>
-
-      <div className="hairline" />
-
-      <input
-        value={title}
-        onChange={e => setTitle(e.target.value)}
-        placeholder="Intenção de oração…"
-        className="title-field text-[1.25rem]"
-      />
-
-      <div className="flex gap-2 flex-wrap">
-        {CATEGORIES.map(c => (
-          <button key={c.id} onClick={() => setCategory(c.id)}
-            className={cn("chip", category === c.id && "chip-on")}>
-            {c.label}
-          </button>
-        ))}
-      </div>
-
-      <textarea
-        value={content}
-        onChange={e => setContent(e.target.value)}
-        placeholder="O que está no seu coração? Deus ouve cada palavra…"
-        rows={10}
-        className="w-full bg-transparent text-[#8a8375] font-serif text-sm leading-relaxed placeholder:text-[#2e2b42] outline-none resize-none"
-      />
-
-      <div className="quote-card quote-card-accent">
-        <p className="font-serif text-[15px] italic leading-relaxed">
-          &ldquo;Não andeis ansiosos por coisa alguma; antes em tudo apresentai as vossas petições a Deus em oração e súplica, com ação de graças.&rdquo;
-        </p>
-        <p className="quote-cite mt-3">Filipenses 4:6</p>
-      </div>
-    </div>
+      <figure>
+        <blockquote className="scripture text-soft">
+          Não andeis ansiosos por coisa alguma; antes em tudo apresentai as vossas petições a Deus em oração e súplica, com ação de graças.
+        </blockquote>
+        <figcaption className="meta mt-3">Filipenses 4:6</figcaption>
+      </figure>
+    </form>
   )
 }

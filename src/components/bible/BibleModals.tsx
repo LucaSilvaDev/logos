@@ -1,65 +1,86 @@
 "use client"
 
-import { X, Search } from "lucide-react"
+import { useMemo, useState } from "react"
+import {
+  X, Search, Scale, Landmark, Music2, Mountain, Wind, BookOpen,
+  Church, Mail, UserCheck, MessagesSquare, Eye,
+} from "lucide-react"
+import type { LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { BOOK_CATEGORIES, AT_GROUPS, NT_GROUPS } from "@/lib/bible-categories"
-import { BOOK_MAP } from "@/lib/bible-reader"
+import { BOOK_CATEGORIES, AT_GROUPS, NT_GROUPS, getBookCategory } from "@/lib/bible-categories"
+import { BOOK_MAP, HL_COLORS } from "@/lib/bible-reader"
+import { CircularOrbitPicker, type OrbitItem } from "@/components/picker/CircularOrbitPicker"
+import "@/components/picker/circular-orbit-picker.css"
+import { ReaderDialog } from "@/components/bible/ReaderPanel"
 import type { BiblePageState } from "@/hooks/useBiblePage"
 
-// ── Chapter picker ────────────────────────────────────────────────────────────
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  law: Scale,
+  history_at: Landmark,
+  poetry: Music2,
+  major_prophets: Mountain,
+  minor_prophets: Wind,
+  gospels: BookOpen,
+  history_nt: Church,
+  paul_letters: Mail,
+  pastoral_letters: UserCheck,
+  general_letters: MessagesSquare,
+  prophecy: Eye,
+}
+
+const INK = Object.fromEntries(HL_COLORS.map(c => [c.id, c.style]))
+
+const ORBIT_GROUPS = [...AT_GROUPS, ...NT_GROUPS]
+
+const ORBIT_ITEMS: OrbitItem[] = ORBIT_GROUPS.map(group => ({
+  id: group.category,
+  label: BOOK_CATEGORIES[group.category].label,
+  accent: BOOK_CATEGORIES[group.category].accent,
+  icon: CATEGORY_ICONS[group.category] ?? BookOpen,
+}))
+
+// ── Capítulos ─────────────────────────────────────────────────────────────────
 
 type ChapterModalProps = Pick<BiblePageState,
-  "book" | "chapter" | "readChapters" | "showChapterModal" | "chapterCols" |
-  "setChapter" | "setShowChapterModal" | "setDirection" | "setAnimKey"
+  "book" | "chapter" | "readChapters" | "chapterInks" | "showChapterModal" | "setShowChapterModal" | "goTo"
 >
 
 export function ChapterModal({
-  book, chapter, readChapters, showChapterModal, chapterCols,
-  setChapter, setShowChapterModal, setDirection, setAnimKey,
+  book, chapter, readChapters, chapterInks, showChapterModal, setShowChapterModal, goTo,
 }: ChapterModalProps) {
   if (!showChapterModal) return null
+  const close = () => setShowChapterModal(false)
+  const read = Array.from({ length: book.chapters }, (_, k) => k + 1).filter(n => readChapters.has(`${book.id}-${n}`)).length
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-start justify-center pt-20 px-4">
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setShowChapterModal(false)} />
-      <div className="relative z-10 w-full max-w-sm overflow-hidden flex flex-col modal-enter"
-        style={{
-          background: "rgba(14, 14, 16, 0.88)",
-          backdropFilter: "blur(48px) saturate(1.6)",
-          boxShadow: "0 24px 64px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.05), inset 0 1px 0 rgba(255,255,255,0.07)",
-          borderRadius: "24px",
-          maxHeight: "calc(100vh - 120px)",
-        }}>
-        <div className="flex items-center justify-between px-6 py-4">
-          <div>
-            <p className="font-serif text-[18px]">{book.name}</p>
-          </div>
-          <button onClick={() => setShowChapterModal(false)} className="text-[#3d3a55] hover:text-[#8a8375] transition-colors">
-            <X className="w-4 h-4" />
-          </button>
+    <ReaderDialog label={`Capítulos de ${book.name}`} className="rd-chapters" onClose={close}>
+      <header className="rp-head">
+        <div>
+          <h2 className="rp-title">{book.name}</h2>
+          <p className="rd-sub">{read === 0 ? `${book.chapters} ${book.chapters === 1 ? "capítulo" : "capítulos"}` : `${read} de ${book.chapters} lidos`}</p>
         </div>
-        <div className="overflow-y-auto px-4 pb-5">
-          <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${chapterCols}, minmax(0, 1fr))` }}>
-            {Array.from({ length: book.chapters }, (_, i) => i + 1).map(n => {
-              const isChRead = readChapters.has(`${book.id}-${n}`)
-              return (
-                <button key={n}
-                  onClick={() => { setDirection(n > chapter ? "next" : "prev"); setAnimKey(k => k + 1); setChapter(n); setShowChapterModal(false) }}
-                  className={cn(
-                    "relative py-2 text-xs font-serif rounded-xl transition-all duration-200",
-                    n === chapter ? "bg-white/10 text-white"
-                      : isChRead ? "text-white/50 hover:text-white hover:bg-white/6"
-                      : "text-white/35 hover:text-white/80 hover:bg-white/6"
-                  )}>
-                  {n}
-                  {isChRead && n !== chapter && <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-white/40" />}
-                </button>
-              )
-            })}
-          </div>
-        </div>
+        <button type="button" className="rp-close" onClick={close} aria-label="Fechar"><X aria-hidden /></button>
+      </header>
+      <div className="rd-scroll rd-chapter-grid">
+        {Array.from({ length: book.chapters }, (_, k) => k + 1).map(n => {
+          const isRead = readChapters.has(`${book.id}-${n}`)
+          const ink = INK[chapterInks[n]]
+          return (
+            <button
+              key={n}
+              type="button"
+              autoFocus={n === chapter}
+              aria-current={n === chapter ? "page" : undefined}
+              aria-label={`Capítulo ${n}${isRead ? ", lido" : ""}${ink ? ", com grifo" : ""}`}
+              onClick={() => { goTo(book.id, n); close() }}
+              className={cn("rd-chapter", n === chapter && "is-on", isRead && "is-read")}
+            >
+              {n}{ink && <i style={{ background: ink }} aria-hidden />}
+            </button>
+          )
+        })}
       </div>
-    </div>
+    </ReaderDialog>
   )
 }
 
@@ -67,101 +88,106 @@ export function ChapterModal({
 
 type BookModalProps = Pick<BiblePageState,
   "book" | "tab" | "filter" | "filteredBooks" | "showBookModal" |
-  "setTab" | "setFilter" | "setShowBookModal" | "changeBook"
+  "setTab" | "setFilter" | "setShowBookModal" | "setShowChapterModal" | "changeBook"
 >
 
-export function BookModal({
-  book, tab, filter, filteredBooks, showBookModal,
-  setTab, setFilter, setShowBookModal, changeBook,
+export function BookModal(props: BookModalProps) {
+  return props.showBookModal ? <BookDialog {...props} /> : null
+}
+
+function BookDialog({
+  book, tab, filter, filteredBooks,
+  setTab, setFilter, setShowBookModal, setShowChapterModal, changeBook,
 }: BookModalProps) {
-  if (!showBookModal) return null
+  const initialCat = getBookCategory(book.id)?.category ?? "gospels"
+  const [orbitCat, setOrbitCat] = useState(initialCat)
+
+  const orbitBooks = useMemo(() => {
+    const group = ORBIT_GROUPS.find(g => g.category === orbitCat)
+    return (group?.ids ?? []).map(id => BOOK_MAP[id]).filter(Boolean)
+  }, [orbitCat])
+
+  const close = () => { setShowBookModal(false); setFilter("") }
+  const pick = (b: Parameters<typeof changeBook>[0]) => { changeBook(b); close(); if (b.chapters > 1) setShowChapterModal(true) }
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-start justify-center pt-16 px-4">
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setShowBookModal(false)} />
-      <div className="relative z-10 w-full max-w-2xl overflow-hidden flex flex-col modal-enter"
-        style={{
-          background: "rgba(14, 14, 16, 0.88)",
-          backdropFilter: "blur(48px) saturate(1.6)",
-          boxShadow: "0 24px 64px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.05), inset 0 1px 0 rgba(255,255,255,0.07)",
-          borderRadius: "24px",
-          maxHeight: "calc(100vh - 96px)",
-        }}>
-
-        <div className="flex items-center justify-between px-6 py-4">
-          <div className="flex gap-2">
-            {(["AT", "NT"] as const).map(t => (
-              <button key={t} onClick={() => setTab(t)}
-                className={cn(
-                  "chip text-[12px]",
-                  tab === t ? "chip-on" : "text-white/45"
-                )}>
-                {t === "AT" ? "Antigo Testamento" : "Novo Testamento"}
-              </button>
-            ))}
-          </div>
-          <button onClick={() => setShowBookModal(false)} className="text-[#3d3a55] hover:text-[#8a8375] transition-colors duration-200">
-            <X className="w-4 h-4" />
+    <ReaderDialog label="Escolher o livro" className="rd-books" onClose={close}>
+    <div className="md:hidden fixed inset-0">
+      <CircularOrbitPicker
+        items={ORBIT_ITEMS}
+        value={orbitCat}
+        onChange={item => setOrbitCat(item.id)}
+      />
+      <button
+        type="button"
+        className="orbit-close"
+        aria-label="Fechar"
+        onClick={close}
+      >
+        <X className="w-5 h-5" />
+      </button>
+      <div className="orbit-books" role="list">
+        {orbitBooks.map(b => (
+          <button
+            key={b.id}
+            type="button"
+            role="listitem"
+            className={cn("orbit-book", book.id === b.id && "is-on")}
+            onClick={() => pick(b)}
+          >
+            {b.name}
           </button>
-        </div>
-
-        <div className="px-6 pb-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#3d3a55]" />
-            <input
-              value={filter} onChange={e => setFilter(e.target.value)}
-              placeholder="Buscar livro..." autoFocus
-              className="w-full pl-9 pr-4 py-2 text-sm rounded-xl text-[#8a8375] placeholder:text-[#3d3a55] outline-none font-serif transition-colors duration-200"
-              style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}
-              onFocus={e => (e.target.style.borderColor = "rgba(255,255,255,0.4)")}
-              onBlur={e => (e.target.style.borderColor = "rgba(255,255,255,0.07)")}
-            />
-          </div>
-        </div>
-
-        <div className="overflow-y-auto p-4 pt-2">
-          {filter.trim() ? (
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-1">
-              {filteredBooks.map(b => (
-                  <button key={b.id}
-                    onClick={() => { changeBook(b); setShowBookModal(false); setFilter("") }}
-                    className={cn(
-                      "px-3 py-2.5 text-left text-sm font-serif rounded-xl transition-all duration-200",
-                      book.id === b.id ? "text-white bg-white/10" : "text-white/40 hover:text-white/80 hover:bg-white/6"
-                    )}
-                  >
-                    {b.name}
-                  </button>
-              ))}
-            </div>
-          ) : (
-            <div className="space-y-5">
-              {(tab === "AT" ? AT_GROUPS : NT_GROUPS).map(group => {
-                const groupBooks = group.ids.map(id => BOOK_MAP[id]).filter(Boolean)
-                const cat = BOOK_CATEGORIES[group.category]
-                return (
-                  <div key={group.category}>
-                    <p className="quote-cite px-1 mb-2">{cat.label}</p>
-                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-1">
-                      {groupBooks.map(b => (
-                        <button key={b.id}
-                          onClick={() => { changeBook(b); setShowBookModal(false); setFilter("") }}
-                          className={cn(
-                            "px-3 py-2.5 text-left text-sm font-serif rounded-xl transition-all duration-200",
-                            book.id === b.id ? "text-white bg-white/10" : "text-white/40 hover:text-white/80 hover:bg-white/6"
-                          )}
-                        >
-                          {b.name}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          )}
-        </div>
+        ))}
       </div>
+    </div>
+
+    <div className="hidden md:flex rd-books-wide">
+      <header className="rp-head">
+        <div className="rd-tabs" role="group" aria-label="Testamento">
+          {(["AT", "NT"] as const).map(t => (
+            <button key={t} type="button" aria-pressed={tab === t && !filter.trim()} onClick={() => { setTab(t); setFilter("") }}
+              className={cn("rd-tab", tab === t && !filter.trim() && "is-on")}>
+              {t === "AT" ? "Antigo Testamento" : "Novo Testamento"}
+            </button>
+          ))}
+        </div>
+        <label className="rd-search">
+          <Search aria-hidden />
+          <input value={filter} onChange={e => setFilter(e.target.value)} placeholder="Nome do livro" aria-label="Procurar um livro pelo nome" />
+        </label>
+        <button type="button" className="rp-close" onClick={close} aria-label="Fechar"><X aria-hidden /></button>
+      </header>
+
+      <div className="rd-scroll">
+        {filter.trim() ? (
+          filteredBooks.length > 0
+            ? <BookGrid books={filteredBooks} current={book.id} onPick={pick} />
+            : <p className="rd-sub">Nenhum livro com “{filter.trim()}”.</p>
+        ) : (tab === "AT" ? AT_GROUPS : NT_GROUPS).map(group => (
+          <section key={group.category} className="rd-group">
+            <h3>{BOOK_CATEGORIES[group.category].label}</h3>
+            <BookGrid books={group.ids.map(id => BOOK_MAP[id]).filter(Boolean)} current={book.id} onPick={pick} />
+          </section>
+        ))}
+      </div>
+    </div>
+    </ReaderDialog>
+  )
+}
+
+function BookGrid({ books, current, onPick }: {
+  books: BiblePageState["filteredBooks"]
+  current: string
+  onPick: (b: BiblePageState["filteredBooks"][number]) => void
+}) {
+  return (
+    <div className="rd-book-grid">
+      {books.map(b => (
+        <button key={b.id} type="button" aria-current={current === b.id ? "true" : undefined}
+          onClick={() => onPick(b)} className={cn("rd-book", current === b.id && "is-on")}>
+          {b.name}
+        </button>
+      ))}
     </div>
   )
 }

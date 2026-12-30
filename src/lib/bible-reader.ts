@@ -4,22 +4,51 @@ export const VERSIONS = [
   { id: "nvi", label: "NVI", desc: "Nova Versão Internacional" },
   { id: "naa", label: "NAA", desc: "Nova Almeida Atualizada" },
   { id: "nvt", label: "NVT", desc: "Nova Versão Transformadora" },
+  { id: "a21", label: "A21", desc: "Almeida Século 21" },
 ] as const
 
+export type BibleVersion = (typeof VERSIONS)[number]["id"]
+export const VERSION_IDS: readonly BibleVersion[] = VERSIONS.map(v => v.id)
+
 export const HL_COLORS = [
-  { id: "yellow", style: "#c9a654" },
-  { id: "green",  style: "#5a9e72" },
-  { id: "blue",   style: "#a09898" },
-  { id: "red",    style: "#c96b5a" },
+  { id: "yellow", style: "#f7c948", name: "Amarelo" },
+  { id: "green",  style: "#5fe0a8", name: "Verde" },
+  { id: "blue",   style: "#8db4ff", name: "Azul" },
+  { id: "red",    style: "#ff8dbb", name: "Rosa" },
+  { id: "purple", style: "#b9b6ec", name: "Lilás" },
 ] as const
 
 export const BOOK_MAP = Object.fromEntries(BOOKS.map(b => [b.id, b]))
 
 export interface Verse { number: number; text: string; endNumber?: number; heading?: string }
-export interface HlEntry { id: string; color: string }
-export type BibleVersion = "nvi" | "naa" | "nvt"
 export type FontSize = "sm" | "md" | "lg"
-export type ApiError = "ERROR" | "AUTH_REQUIRED" | "RATE_LIMIT" | "NOT_LICENSED" | null
+export type ApiError = "ERROR" | "AUTH_REQUIRED" | "RATE_LIMIT" | "NOT_LICENSED" | "OFFLINE" | null
+
+/** Identidade do texto de um capítulo numa versão. */
+export function chapterKey(bookId: string, chapter: number, version: string) {
+  return `${bookId}-${chapter}-${version}`
+}
+
+/** Capítulo vizinho, atravessando de um livro para o outro. null nas pontas da Bíblia. */
+export function stepChapter(bookId: string, chapter: number, delta: 1 | -1) {
+  const index = BOOKS.findIndex(b => b.id === bookId)
+  if (index < 0) return null
+  const next = chapter + delta
+  if (next >= 1 && next <= BOOKS[index].chapters) return { book: BOOKS[index], chapter: next }
+  const book = BOOKS[index + delta]
+  if (!book) return null
+  return { book, chapter: delta === 1 ? 1 : book.chapters }
+}
+
+/** Posição na ordem da Bíblia, para saber para que lado a folha vira. */
+export function chapterOrder(bookId: string, chapter: number) {
+  return BOOKS.findIndex(b => b.id === bookId) * 1000 + chapter
+}
+
+export function isChapterOf(bookId: string, chapter: number) {
+  const book = BOOKS.find(b => b.id === bookId)
+  return !!book && Number.isInteger(chapter) && chapter >= 1 && chapter <= book.chapters
+}
 
 export function readUrlPos() {
   try {
@@ -32,10 +61,12 @@ export function readUrlPos() {
       ? Math.min(book.chapters, Math.floor(rawChapter))
       : 1
     const rawVersion = q.get("version") ?? ""
-    const version: BibleVersion = ["nvi", "naa", "nvt"].includes(rawVersion)
+    const version: BibleVersion = VERSION_IDS.includes(rawVersion as BibleVersion)
       ? rawVersion as BibleVersion
       : "nvi"
-    return { book, chapter, version }
+    const rawVerse = Number(q.get("verse"))
+    const verse = Number.isInteger(rawVerse) && rawVerse >= 1 ? rawVerse : null
+    return { book, chapter, version, verse }
   } catch {
     return null
   }
@@ -49,9 +80,9 @@ export function readSavedPos() {
     const p = JSON.parse(raw)
     const book = BOOKS.find(b => b.id === p.bookId) ?? null
     if (!book) return null
-    const chapter = typeof p.chapter === "number" && p.chapter >= 1 ? p.chapter : 1
-    const version: BibleVersion = ["nvi", "naa", "nvt"].includes(p.version) ? p.version : "nvi"
-    return { book, chapter, version }
+    const chapter = isChapterOf(book.id, p.chapter) ? p.chapter as number : 1
+    const version: BibleVersion = VERSION_IDS.includes(p.version) ? p.version : "nvi"
+    return { book, chapter, version, verse: null }
   } catch { return null }
 }
 
@@ -63,48 +94,70 @@ export function readSavedFont(): FontSize {
   } catch { return "md" }
 }
 
-function wrapText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number) {
-  const words = text.split(" ")
+function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number) {
+  const lines: string[] = []
   let line = ""
-  let curY = y
-  for (const word of words) {
+  for (const word of text.split(" ")) {
     const test = line ? `${line} ${word}` : word
-    if (ctx.measureText(test).width > maxWidth && line) {
-      ctx.fillText(line, x, curY); line = word; curY += lineHeight
-    } else { line = test }
+    if (line && ctx.measureText(test).width > maxWidth) { lines.push(line); line = word }
+    else line = test
   }
-  ctx.fillText(line, x, curY)
-  return curY
+  return [...lines, line]
 }
 
-export function generateVerseImage(verseText: string, verseRef: string): string {
-  const S = 1080
+function loadImage(src: string) {
+  return new Promise<HTMLImageElement>((resolve, reject) => {
+    const img = new Image()
+    img.onload = () => resolve(img)
+    img.onerror = () => reject(new Error(`imagem não carregou: ${src}`))
+    img.src = src
+  })
+}
+
+/** Imagem 4:5 para compartilhar: a foto de fundo escolhida, o versículo grande e a referência. */
+export async function generateVerseImage(verseText: string, verseRef: string): Promise<Blob> {
+  const W = 1080, H = 1350, left = 88, width = W - left * 2, room = 840, base = H - 210
   const canvas = document.createElement("canvas")
-  canvas.width = S; canvas.height = S
+  canvas.width = W; canvas.height = H
   const ctx = canvas.getContext("2d")!
-  const bg = ctx.createLinearGradient(0, 0, S, S)
-  bg.addColorStop(0, "#16152a"); bg.addColorStop(1, "#0d0c1c")
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, S, S)
-  const glow = ctx.createRadialGradient(S/2, S/2, 0, S/2, S/2, S*0.6)
-  glow.addColorStop(0, "rgba(23,25,28,0.06)"); glow.addColorStop(1, "transparent")
-  ctx.fillStyle = glow; ctx.fillRect(0, 0, S, S)
-  const lineGrad = ctx.createLinearGradient(80, 0, S-80, 0)
-  lineGrad.addColorStop(0, "transparent")
-  lineGrad.addColorStop(0.3, "rgba(23,25,28,0.35)")
-  lineGrad.addColorStop(0.7, "rgba(23,25,28,0.35)")
-  lineGrad.addColorStop(1, "transparent")
-  ctx.fillStyle = lineGrad
-  ctx.fillRect(80, 240, S-160, 1); ctx.fillRect(80, S-240, S-160, 1)
-  ctx.fillStyle = "rgba(23,25,28,0.45)"
-  ctx.font = "500 22px 'Georgia', serif"
-  ctx.textAlign = "center"
-  ctx.fillText("SELAH", S/2, 185)
-  ctx.fillStyle = "#c9c0a8"
-  ctx.font = `italic 44px 'Georgia', serif`
-  ctx.textAlign = "center"
-  const endY = wrapText(ctx, `"${verseText}"`, S/2, 340, S-200, 68)
-  ctx.fillStyle = "#17191c"
-  ctx.font = "500 30px 'Georgia', serif"
-  ctx.fillText(verseRef, S/2, Math.max(endY + 80, 740))
-  return canvas.toDataURL("image/png")
+  ctx.fillStyle = "#0c0a14"
+  ctx.fillRect(0, 0, W, H)
+  // Sem a foto (offline), o fundo escuro ainda entrega uma imagem legível.
+  // Lê do CSS o mesmo arquivo que já está atrás do livro (e no cache do aparelho).
+  const sky = getComputedStyle(document.documentElement).getPropertyValue("--sky-m").match(/url\(["']?([^"')]+)/)?.[1]
+  const photo = sky ? await loadImage(sky).catch(() => null) : null
+  if (photo) {
+    const scale = Math.max(W / photo.width, H / photo.height)
+    const w = photo.width * scale, h = photo.height * scale
+    ctx.drawImage(photo, (W - w) / 2, (H - h) / 2, w, h)
+  }
+  const veil = ctx.createLinearGradient(0, 0, 0, H)
+  veil.addColorStop(0, "rgba(10, 8, 22, 0.22)")
+  veil.addColorStop(0.3, "rgba(10, 8, 22, 0.5)")
+  veil.addColorStop(1, "rgba(10, 8, 22, 0.86)")
+  ctx.fillStyle = veil
+  ctx.fillRect(0, 0, W, H)
+
+  // A maior letra em que o trecho ainda cabe.
+  const family = getComputedStyle(document.body).fontFamily
+  let size = 84
+  let lines: string[] = []
+  for (; size >= 26; size -= 2) {
+    ctx.font = `600 ${size}px ${family}`
+    ctx.letterSpacing = `${-size * 0.032}px`
+    lines = wrapLines(ctx, verseText, width)
+    if (lines.length * size * 1.2 <= room) break
+  }
+  ctx.fillStyle = "#fff"
+  ctx.textBaseline = "alphabetic"
+  lines.forEach((l, i) => ctx.fillText(l, left, base - (lines.length - 1 - i) * size * 1.2))
+
+  ctx.letterSpacing = "-0.6px"
+  ctx.font = `600 38px ${family}`
+  ctx.fillText(verseRef, left, H - 96)
+  ctx.textAlign = "right"
+  ctx.font = `700 38px ${family}`
+  ctx.fillText("Selah", W - left, H - 96)
+  return new Promise((resolve, reject) =>
+    canvas.toBlob(b => (b ? resolve(b) : reject(new Error("imagem vazia"))), "image/jpeg", 0.92))
 }

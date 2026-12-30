@@ -1,8 +1,10 @@
 {
-  "crons": [
-    {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "lembrete-diario": {
+      "schedule": "0 * * * *",
       "path": "/api/push/send",
-      "schedule": "0 8 * * *"
+      "requestMethod": "GET"
     }
-  ]
+  }
 }
