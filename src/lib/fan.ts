@@ -2,8 +2,7 @@
 type Step = readonly [x: number, y: number, turn: number, scale: number]
 export type FanSpread = readonly Step[]
 
-/** As duas aberturas do desenho: da carta da frente para a mais afastada. */
-export const FAN_OF_5: FanSpread = [[0, 0, 0, 1], [0.526, 0.032, 6, 0.9], [1, 0.104, 12, 0.8]]
+/** A abertura do desenho: da carta da frente para a mais afastada. */
 export const FAN_OF_7: FanSpread = [[0, 0, 0, 1], [0.568, 0.045, 5.5, 0.94], [1.097, 0.132, 11, 0.86], [1.606, 0.255, 17, 0.78]]
 
 /** Distância até a carta da frente pelo caminho mais curto: o leque dá a volta. */
@@ -25,6 +24,5 @@ export function fanPose(offset: number, spread: FanSpread, count: number) {
     x: side * mix(0), y: mix(1), turn: side * mix(2), scale: mix(3),
     alpha: far <= last ? 1 : Math.max(0, 1 - (far - last) / (count / 2 - last)),
     near: Math.max(0, 1 - far),
-    right: Math.min(1, Math.max(0, offset)),
   }
 }

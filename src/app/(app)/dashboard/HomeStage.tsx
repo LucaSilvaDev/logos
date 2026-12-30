@@ -1,14 +1,8 @@
 "use client"
 
-import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useState } from "react"
-import { BookOpen, Brain, GraduationCap, HandHeart, NotebookPen } from "lucide-react"
-import { Bead } from "@/components/Bead"
-import { CardFan } from "@/components/CardFan"
-import { FAN_OF_5 } from "@/lib/fan"
 import { BOOK_ID_NAMES } from "@/lib/reading-plan"
-import { titleWidth } from "@/lib/title-width"
 import { readSavedVerse } from "@/lib/saved-verse"
 
 export interface Place { bookId: string; chapter: number; version: string }
@@ -23,17 +17,12 @@ function readLocalPlace(): Place | null {
 }
 
 /** Corta numa palavra, para o versículo caber em três linhas. */
-function excerpt(text: string, max = 130) {
+function excerpt(text: string, max = 105) {
   return text.length <= max ? text : `${text.slice(0, text.lastIndexOf(" ", max)).replace(/[,;:.]$/, "")}…`
 }
 
-/** O lugar guardado na conta vale mais que o do aparelho; o versículo só o aparelho sabe. */
-export function HomeStage({ greeting, saved, notes }: {
-  greeting: string
-  saved: Place | null
-  /** A linha embaixo do nome de cada carta. */
-  notes: { devocional: string; estudar: string; oracoes: string; memorizar: string }
-}) {
+/** O convite e o caminho de volta. O lugar guardado na conta vale mais que o do aparelho; o versículo só o aparelho sabe. */
+export function HomeStage({ greeting, saved }: { greeting: string; saved: Place | null }) {
   const [local, setLocal] = useState<Place | null>(null)
   const [line, setLine] = useState<{ text: string; verse: number } | null>(null)
   const place = saved ?? local
@@ -60,43 +49,15 @@ export function HomeStage({ greeting, saved, notes }: {
     return () => abort.abort()
   }, [bookId, chapter, version])
 
-  const name = BOOK_ID_NAMES[bookId] ?? bookId
-  const title = `${name} ${chapter}`
-  // Nome curto fica numa linha só com o capítulo; comprido, o capítulo desce.
-  const lines = title.length <= 8 ? [title] : [name, String(chapter)]
-  const href = `/biblia?book=${bookId}&chapter=${chapter}&version=${version}`
-
-  const cards = [
-    { href: "/devocional", name: "Devocional", note: notes.devocional, photo: "vale", icon: NotebookPen, tint: "#3ed598" },
-    { href: "/estudo", name: "Estudar", note: notes.estudar, photo: "jerusalem", icon: GraduationCap, tint: "#f2b632" },
-    { href, name: "Ler", note: line && place ? `${title}, versículo ${line.verse}` : title, photo: "mar", at: "76% 50%", icon: BookOpen, tint: "#b9b6ec" },
-    { href: "/oracoes", name: "Orações", note: notes.oracoes, photo: "louvor", icon: HandHeart, tint: "#ee4d9b" },
-    { href: "/memorizar", name: "Memorizar", note: notes.memorizar, photo: "deserto", icon: Brain, tint: "#b9b6ec" },
-  ]
-
   return (
-    <div className="home-stage">
-      <section className="home-hero">
-        <p className="home-hi">{greeting}</p>
-        <h1 className="home-title" style={{ "--n": Math.max(...lines.map(titleWidth)).toFixed(2) } as React.CSSProperties}>
-          {lines.map((l, i) => <span key={i}>{l}{i < lines.length - 1 && " "}</span>)}
-        </h1>
-        <p className="home-lead" data-ready={line !== null}>
-          {line?.text || (place ? "Volte para onde você parou." : "O Evangelho que apresenta Cristo sem rodeios.")}
-        </p>
-        <Link href={href} className="btn btn-main btn-big">{place ? "Continuar a leitura" : "Começar a ler"}</Link>
-      </section>
-
-      <CardFan spread={FAN_OF_5} front={2} label="Ir para" className="home-fan">
-        {cards.map(c => (
-          <Link key={c.name} href={c.href} className="scene fan-card" draggable={false}>
-            <Image src={`/images/cenas/${c.photo}-c.webp`} alt="" fill loading="eager" sizes="(max-width: 819px) 60vw, 360px" className="object-cover" style={{ objectPosition: c.at }} />
-            <Bead icon={c.icon} tint={c.tint} />
-            <span className="fan-title">{c.name}</span>
-            <span className="fan-text">{c.note}</span>
-          </Link>
-        ))}
-      </CardFan>
-    </div>
+    <section className="home-hero">
+      <p className="home-hi">{greeting}</p>
+      <h1 className="home-title">Leia a <br />Bíblia toda <br />e sempre!</h1>
+      <div className="home-lead" data-ready={line !== null}>
+        <p>{line?.text || (place ? "Volte para onde você parou." : "O Evangelho que apresenta Cristo sem rodeios.")}</p>
+        <p className="meta">{BOOK_ID_NAMES[bookId] ?? bookId} {chapter}{line?.text && `, versículo ${line.verse}`}</p>
+      </div>
+      <Link href={`/biblia?book=${bookId}&chapter=${chapter}&version=${version}`} className="btn btn-main btn-big">{place ? "Continuar a leitura" : "Começar a ler"}</Link>
+    </section>
   )
 }

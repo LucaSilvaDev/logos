@@ -14,8 +14,6 @@ function look(offset: number, spread: FanSpread, count: number) {
     transform: `translate(calc(${(p.x * 100).toFixed(2)}% * var(--open) * var(--spread)), calc(${(p.y * 100).toFixed(2)}% * var(--open))) rotate(calc(${p.turn.toFixed(2)}deg * var(--open))) scale(${p.scale.toFixed(4)})`,
     zIndex: String(100 - Math.round(Math.abs(offset) * 20)),
     opacity: p.alpha.toFixed(3),
-    "--near": p.near.toFixed(3),
-    "--right": p.right.toFixed(3),
   }
 }
 

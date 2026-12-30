@@ -94,7 +94,8 @@
   /* ─── A foto atrás de tudo ───────────────────────────────────────────────── */
   .back { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--ink) var(--blur) center / cover; }
   .back::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(10, 8, 22, 0.1), rgba(10, 8, 22, 0.42)); }
-  .back[data-view="fan"]::after  { background: radial-gradient(64vw 66vh at 70% 44%, rgba(12, 10, 20, 0.06), rgba(12, 10, 20, 0.86) 80%); }
+  /* No Início há texto também à direita: a foto escurece desse lado. */
+  .back[data-view="day"]::after  { z-index: 2; background: linear-gradient(82deg, transparent 40%, rgba(10, 12, 28, 0.22) 60%, rgba(10, 12, 28, 0.44)); }
   .back[data-view="page"]::after { background: radial-gradient(76vw 78vh at 82% 0%, rgba(12, 10, 20, 0.1), rgba(12, 10, 20, 0.86) 84%); }
   .sky {
     position: absolute;
@@ -111,14 +112,14 @@
     transform: translate3d(calc(var(--mx, 0) * -26px), calc(var(--my, 0) * -16px), 0);
     transition: opacity 0.8s var(--ease-out), display 0.8s allow-discrete, transform 0.9s var(--ease-out);
   }
-  .back:is([data-view="photo"], [data-view="book"]) .sky { display: block; opacity: 1; }
-  @starting-style { .back:is([data-view="photo"], [data-view="book"]) .sky { opacity: 0; } }
+  .back:is([data-view="photo"], [data-view="book"], [data-view="day"]) .sky { display: block; opacity: 1; }
+  @starting-style { .back:is([data-view="photo"], [data-view="book"], [data-view="day"]) .sky { opacity: 0; } }
   @media (max-width: 819px) {
     .sky {
       background-image: linear-gradient(0deg, rgba(10, 12, 28, 0.72), rgba(10, 12, 28, 0.67) 80%, rgba(10, 12, 28, 0.46)), var(--sky-m);
       background-position: 50% 50%;
     }
-    .back[data-view="fan"]::after  { background: radial-gradient(130vw 52vh at 50% 62%, rgba(12, 10, 20, 0.06), rgba(12, 10, 20, 0.86) 84%); }
+    .back[data-view="day"]::after  { background: none; }
     .back[data-view="page"]::after { background: radial-gradient(150vw 62vh at 90% 0%, rgba(12, 10, 20, 0.14), rgba(12, 10, 20, 0.86) 88%); }
   }
 

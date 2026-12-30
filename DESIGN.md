@@ -86,8 +86,8 @@ components:
 **Product context:** app pessoal de leitura e estudo bíblico em português, usado no celular e no computador, de manhã e à noite.
 **Mode per surface:** apresentação, convencer. Bíblia, ler. Início, planos, notas e orações, fazer uma tarefa.
 **Key characteristics:**
-- A foto que a pessoa escolheu está sempre atrás de tudo: nítida no leitor e na entrada; nas outras telas, desfocada no escuro, com a luz onde está o que importa.
-- Início e apresentação abrem com um leque de cartas que se puxa ("Cartões vivos"). O leitor é o livro sobre a foto, com o título gigante mergulhando atrás das páginas ("Mergulho").
+- A foto que a pessoa escolheu está sempre atrás de tudo: nítida no Início, no leitor e na entrada; nas outras telas, desfocada no escuro, com a luz onde está o que importa.
+- Início e leitor seguem a direção "Mergulho": a foto nítida, um título gigante e pouca coisa na tela. No leitor, o título mergulha atrás das páginas. A apresentação abre com um leque de cartas que se puxa ("Cartões vivos").
 - Um título gigante por tela e um botão branco por tela.
 - O dock é a única navegação fixa: uma cápsula fina de vidro. A pílula colorida com nome diz onde você está.
 - O livro claro é o único objeto sólido.
@@ -104,7 +104,7 @@ Onest em tudo, inclusive no texto bíblico. O peso e o tamanho fazem a hierarqui
 
 ## Layout
 
-Margem fluida nas laterais e conteúdo até 1240px. No Início as cartas são grandes e podem ser puxadas de lado. No celular tudo respira acima do dock. O livro mostra duas páginas a partir da largura de tablet deitado e uma página no celular.
+Margem fluida nas laterais e conteúdo até 1240px. O Início cabe numa tela só no computador: o convite à esquerda, o arco do sol e as portas à direita. No celular vêm o convite, as portas e o arco. No celular tudo respira acima do dock. O livro mostra duas páginas a partir da largura de tablet deitado e uma página no celular.
 
 ## Elevation & Depth
 
@@ -118,7 +118,9 @@ Tudo arredondado: cartões com o raio maior, o que vai dentro deles com o menor,
 
 - **Dock:** cinco itens, 58px de altura. A aba aberta é uma pílula colorida com nome, as outras são bolinhas só com ícone. A pílula estica ao mudar de lugar.
 - **Leitor:** título (livro e capítulo são dois botões), cápsula de ferramentas e livro. Nada mais na tela. O canto da folha fica levantado enquanto houver próxima página.
-- **Leque:** no computador, clicar abre qualquer carta; no celular, o primeiro toque traz a carta para a frente e o segundo abre.
+- **Arco do sol:** o sol anda com os dias lidos do plano: nasce à esquerda e se põe no último dia. Sem plano, fica no horizonte. O plano de hoje mora numa cápsula de vidro embaixo.
+- **Portas:** quatro fotos redondas com o nome embaixo. A foto cresce um pouco sob o mouse.
+- **Leque (apresentação):** no computador, clicar abre qualquer carta; no celular, o primeiro toque traz a carta para a frente e o segundo abre.
 - **Versículo escolhido:** abre embaixo dele a cápsula com cinco cores e as ações.
 - **Livro:** vira pelo arrasto, pelas bordas, pelas setas e pelo deslize. Um toque num versículo seleciona; não vira.
 - **Botões:** encolhem um pouco ao apertar, clareiam ao passar o mouse, ficam a meia força desligados e mostram o contorno laranja no teclado.
@@ -137,7 +139,7 @@ Tudo arredondado: cartões com o raio maior, o que vai dentro deles com o menor,
 
 - **Approach:** um movimento de autor, o resto discreto.
 - **Easing:** saída rápida e chegada suave.
-- **The one authored moment:** a folha do livro dobrando sob o dedo. O dock é o segundo gesto permitido.
+- **The one authored moment:** a folha do livro dobrando sob o dedo. O dock é o segundo gesto permitido. No Início, o sol sobe uma vez até o lugar dele.
 - Só posição, escala, recorte e opacidade se movem. Com movimento reduzido, a página troca sem dobra.
 
 ## Decisions Log
@@ -148,4 +150,5 @@ Tudo arredondado: cartões com o raio maior, o que vai dentro deles com o menor,
 | 2026-12-29 | Início e apresentação em "Cartões vivos" | Escolhido entre três direções no Superdesign |
 | 2026-12-29 | Dock vira cápsula fina de vidro fosco | O anterior era grande demais; referência de barra escura e fina |
 | 2026-12-29 | Leitor em "Mergulho" | Simples e completo, como a própria Bíblia em livro |
+| 2026-12-30 | Início em "Mergulho" | Bonito e simples, com "Leia a Bíblia toda e sempre!" no título |
 | 2026-12-29 | Cores de capa trocadas pela escolha da foto | A capa era do visual recusado |
