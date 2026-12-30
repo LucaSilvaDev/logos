@@ -83,10 +83,7 @@ export function Landing() {
       </main>
 
       <footer className="lp-foot">
-        <p className="meta">
-          Selah é a pausa marcada nos salmos. Texto de João 1: Bíblia Livre, de Diego Santos, Mario Sérgio e Marco Teles,{" "}
-          <a href="https://creativecommons.org/licenses/by/3.0/br/" className="underline underline-offset-4">CC BY 3.0 BR</a>. Fotos: Unsplash.
-        </p>
+        <p className="meta">Selah é uma palavra dos Salmos que convida a parar e refletir.</p>
       </footer>
     </>
   )

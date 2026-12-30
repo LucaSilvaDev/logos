@@ -1,7 +1,7 @@
 import type { Verse } from "@/lib/bible-reader"
 
 /** João 1 na Bíblia Livre, de Diego Santos, Mario Sérgio e Marco Teles, CC BY 3.0 BR.
- *  Licença aberta: pode ficar na página pública, com o crédito no rodapé. Sem as notas; grafia corrigida em 1:18. */
+ *  Licença aberta: pode ficar na página pública, com o crédito no README. Sem as notas; grafia corrigida em 1:18. */
 export const JOHN_1: Verse[] = [
   { number: 1, text: "No princípio era a Palavra, e a Palavra estava com Deus, e a Palavra era Deus." },
   { number: 2, text: "Esta estava no princípio com Deus." },

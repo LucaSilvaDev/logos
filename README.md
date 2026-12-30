@@ -79,5 +79,7 @@ prisma/                 modelos e migrações
 
 ## Créditos
 
-- Bíblia Livre, CC BY 3.0 BR. NVI, NAA e NVT pertencem às suas editoras e são carregadas dos serviços de leitura, com cache.
+- João 1 na página de apresentação: Bíblia Livre, de Diego Santos, Mario Sérgio e Marco Teles, [CC BY 3.0 BR](https://creativecommons.org/licenses/by/3.0/br/).
+- Fotos: Unsplash.
+- NVI, NAA e NVT pertencem às suas editoras e são carregadas dos serviços de leitura, com cache.
 - Uso pessoal e portfólio; veja `LICENSE`.
