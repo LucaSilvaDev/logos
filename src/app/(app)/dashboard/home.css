@@ -1,95 +1,60 @@
-/* ─── INÍCIO, "MERGULHO" ─────────────────────────────────────────────────────
-   Uma tela só no computador: o convite à esquerda, o dia à direita.
-   --d é o diâmetro do arco do sol, e tudo à direita se mede por ele. */
-
-.app-main:has(.home) { padding-block: 0; overflow-x: clip; }
+.app-main:has(.home) { padding-top: 0; overflow-x: clip; }
 .home {
+  /* A carta cabe entre o alto da tela e o dock, e cresce com a largura até um limite. */
+  --cw: min(21.7vw, 360px, (100dvh - 226px) / 1.6);
   --wide: min(100vw - 2 * var(--gut), 96rem);
-  --gap: clamp(30px, 4vw, 72px);
-  --d: min(42.4vw, 610px, (100dvh - 400px) * 2);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--d);
-  column-gap: var(--gap);
+  --col: calc(var(--wide) - var(--cw) * 2.9);
+  position: relative;
   max-width: 96rem;
-  min-height: max(100dvh, 600px);
   margin-inline: auto;
-  padding-block: calc(80px + env(safe-area-inset-top)) calc(112px + env(safe-area-inset-bottom));
 }
 
-.home-hero { align-self: end; display: flex; flex-direction: column; align-items: flex-start; }
+.home-stage { position: relative; }
+.home-hero {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  width: var(--col);
+  min-height: max(100dvh, 620px);
+  padding: 84px 0 118px;
+}
+.home-fan { position: absolute; top: calc(max(104px, 50dvh - var(--cw) * 0.8 - 40px) + env(safe-area-inset-top)); right: calc(var(--cw) * 0.84); }
+
 .home-hi { font-size: 19px; }
+/* --n é a largura da linha mais comprida, em em. */
 .home-title {
-  margin: 4px 0 0.2em -0.04em;
-  /* A linha mais comprida, "Bíblia toda", mede 4,46 em. */
-  font-size: max(44px, min(150px, 19dvh - 42px, (var(--wide) - var(--d) - var(--gap)) / 4.55));
+  margin: 4px 0 14px -0.04em;
+  font-size: max(38px, min(160px, 11vw, 17.5dvh, var(--col) / var(--n)));
   font-weight: 600;
-  line-height: 0.92;
+  line-height: 0.98;
   letter-spacing: -0.05em;
   white-space: nowrap;
 }
-.home-lead { min-height: 5.2em; max-width: 31ch; margin-bottom: 22px; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.4; text-wrap: pretty; opacity: 0; transition: opacity 0.5s ease; }
+.home-title > span { display: block; }
+.home-lead { min-height: 2.8em; max-width: 29ch; margin-bottom: 26px; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.4; text-wrap: pretty; opacity: 0; transition: opacity 0.5s ease; }
 .home-lead[data-ready="true"] { opacity: 1; }
-.home-lead .meta { margin-top: 6px; }
 
-.home-day { align-self: center; display: grid; justify-items: center; gap: clamp(22px, 4.6dvh, 46px); width: var(--d); }
+.home-below { display: grid; grid-template-columns: 1.6fr 1fr; gap: 80px; align-items: end; padding-top: 30px; }
+.home-below .meta { font-size: 17px; }
+.home-word { font-size: clamp(34px, 4.45vw, 68px); font-weight: 600; line-height: 1.04; letter-spacing: -0.045em; text-wrap: balance; }
+.home-plan-today { font-size: 26px; font-weight: 600; line-height: 1.2; letter-spacing: -0.03em; }
 
-.home-sun { position: relative; width: 100%; padding-top: 50%; text-align: center; }
-.home-sun svg { position: absolute; inset: 0 0 auto; width: 100%; overflow: visible; }
-.home-sun-path { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p)); animation: sunPath 1.6s 0.15s var(--ease-out) backwards; }
-.home-sun-disc { transform: rotate(calc(var(--p) * 180deg)); transform-origin: 305px 305px; animation: sunRise 1.6s 0.15s var(--ease-out) backwards; }
-@keyframes sunPath { from { stroke-dashoffset: 1; } }
-@keyframes sunRise { from { transform: rotate(0deg); } }
-.home-word {
-  position: absolute;
-  top: calc(var(--d) * 0.5);
-  left: 50%;
-  width: 58%;
-  padding-bottom: calc(var(--d) * 0.045);
-  transform: translate(-50%, -100%);
-  font-size: max(17px, calc(var(--d) * 0.045));
-  font-weight: 500;
-  line-height: 1.24;
-  letter-spacing: -0.028em;
-  text-wrap: balance;
+/* Sem lugar para os dois lado a lado, o leque desce. */
+@media (max-width: 1199px) {
+  .home { --cw: min(40vw, 300px); --col: var(--wide); }
+  .home-hero { min-height: 0; padding: calc(116px + env(safe-area-inset-top)) 0 0; }
+  .home-fan { position: relative; top: auto; right: auto; margin: 48px auto 0; }
+  .home-below { padding-top: 90px; gap: 56px; }
 }
-/* Cápsula: atrás dela passam o barco e a cidade. */
-.home-plan {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: center;
-  gap: 0 10px;
-  min-height: 44px;
-  margin-top: 8px;
-  padding: 9px 20px;
-  border: 1px solid var(--tone-edge);
-  border-radius: 22px;
-  background: var(--glass);
-  backdrop-filter: blur(12px) saturate(1.6);
-  font-size: 16.5px;
-  font-weight: 600;
-  line-height: 1.45;
-  transition: background-color 0.2s ease, transform 0.3s var(--ease-out);
-}
-.home-plan:active { transform: scale(0.97); }
-.home-plan .meta { font-weight: 400; }
-
-.home-ports { --port: clamp(62px, var(--d) * 0.164, 100px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, var(--port) * 4 + 104px); }
-.home-ports a { display: grid; justify-items: center; gap: 10px; border-radius: 24px; font-size: clamp(13px, 3.8vw, 15px); font-weight: 600; line-height: 1.2; }
-.home-ports a > span { position: relative; width: var(--port); height: var(--port); overflow: hidden; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.34), 0 18px 34px -12px rgba(0, 0, 0, 0.6); transition: transform 0.5s var(--ease-out); }
-.home-ports a:active > span { transform: scale(0.95); }
-@media (hover: hover) and (pointer: fine) {
-  .home-ports a:hover > span { transform: scale(1.08); }
-  .home-plan:hover { background: var(--glass-hover); }
-}
-
-/* Sem lugar lado a lado: o convite, as portas e, por último, o dia. */
-@media (max-width: 899px) {
-  .home { --d: min(100vw - 2 * var(--gut), 520px); display: flex; flex-direction: column; align-items: stretch; gap: 40px; min-height: 0; padding-block: calc(92px + env(safe-area-inset-top)) calc(124px + env(safe-area-inset-bottom)); }
-  .home-hero { align-self: stretch; }
+@media (max-width: 819px) {
+  .home { --cw: min(56vw, 280px); }
+  .home-hero { padding-top: calc(84px + env(safe-area-inset-top)); }
   .home-hi { font-size: 17px; }
-  .home-title { font-size: min(126px, var(--wide) / 4.55); }
-  .home-lead { min-height: 0; }
-  .home-day { align-self: center; gap: 64px; }
-  .home-ports { --port: min(19vw, 96px); order: -1; }
+  .home-title { font-size: max(38px, min(112px, var(--col) / var(--n))); margin-bottom: 10px; }
+  .home-lead { margin-bottom: 18px; }
+  .home-fan { --ratio: 1.42; margin-top: 30px; }
+  .home-below { grid-template-columns: minmax(0, 1fr); gap: 44px; padding-top: 72px; }
 }

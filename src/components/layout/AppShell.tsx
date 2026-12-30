@@ -18,7 +18,7 @@ export function AppShell({ children, userName }: { children: React.ReactNode; us
 
   return (
     <>
-      <Backdrop view={pathname === "/dashboard" ? "day" : reading ? "book" : "page"} />
+      <Backdrop view={pathname === "/dashboard" ? "fan" : reading ? "book" : "page"} />
 
       {!reading && (
         <header className="topbar">
