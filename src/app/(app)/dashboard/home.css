@@ -39,9 +39,7 @@
 
 .home-below { display: grid; grid-template-columns: 1.6fr 1fr; gap: 80px; align-items: end; padding-top: 30px; }
 .home-below .meta { font-size: 17px; }
-.home-word blockquote { font-size: clamp(34px, 4.45vw, 68px); font-weight: 600; line-height: 1.04; letter-spacing: -0.045em; text-wrap: balance; }
-.home-word blockquote[data-long="true"] { font-size: clamp(27px, 3vw, 46px); line-height: 1.12; letter-spacing: -0.038em; }
-.home-word .meta { margin-top: 18px; }
+.home-word { font-size: clamp(34px, 4.45vw, 68px); font-weight: 600; line-height: 1.04; letter-spacing: -0.045em; text-wrap: balance; }
 .home-plan-today { font-size: 26px; font-weight: 600; line-height: 1.2; letter-spacing: -0.03em; }
 
 /* Sem lugar para os dois lado a lado, o leque desce. */

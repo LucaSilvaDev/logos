@@ -1,7 +1,5 @@
 import Link from "next/link"
 import { auth } from "@/lib/auth"
-import { bibleHref } from "@/lib/bible-ref"
-import { getDailyVerse } from "@/lib/daily-verse"
 import { greeting, nearDay } from "@/lib/dates"
 import { db } from "@/lib/db"
 import { getPassage, PLAN_CONFIG } from "@/lib/reading-plan"
@@ -14,7 +12,6 @@ export default async function DashboardPage() {
   const session = await auth()
   const userId = session!.user!.id!
   const firstName = session?.user?.name?.trim().split(" ")[0]
-  const verse = getDailyVerse()
 
   const [saved, profile, daysDone, lastPage, open, answered, notes, highlights] = await Promise.all([
     db.lastReadPosition.findUnique({ where: { userId }, select: { bookId: true, chapter: true, version: true } }),
@@ -43,10 +40,7 @@ export default async function DashboardPage() {
       />
 
       <div className="home-below">
-        <Link href={bibleHref(verse.ref) ?? "/biblia"} className="home-word">
-          <blockquote data-long={verse.text.length > 110}>{verse.text}</blockquote>
-          <p className="meta">{verse.ref}, a palavra de hoje</p>
-        </Link>
+        <p className="home-word">A presença de Deus é o sentido da vida e o anseio mais profundo do coração humano.</p>
         <Link href="/plano" className="home-plan">
           <p className="home-plan-today">{plan ? getPassage(profile!.readingPlanType!, day) : "Escolher um plano"}</p>
           <p className="meta">{plan ? `Dia ${day} de ${plan.days}` : "Um trecho por dia"}</p>
